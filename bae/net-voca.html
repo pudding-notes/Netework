@@ -256,9 +256,9 @@ html.pc .swipe-tip{cursor:pointer}
   <!-- HOME -->
   <section id="home" class="screen on">
     <div class="home-scroll">
-      <div class="brand"><div class="logo">NV</div><h1>Net Voca</h1><a class="ox-link" href="https://pudding-notes.github.io/Netework/bae/net-ox.html">OX 100제 →</a></div>
+      <div class="brand"><div class="logo">NV</div><h1>Net Voca</h1></div>
       <p class="tag" id="tagline"></p>
-      <div class="mode" id="modeSeg"><button data-v="term">용어<small>예문 빈칸 채우기</small></button><button data-v="abbr">약어<small>풀네임 쓰기</small></button></div>
+      <div class="mode" id="modeSeg"><button data-v="term">용어<small>예문 빈칸 채우기</small></button><button data-v="abbr">약어<small>풀네임 쓰기</small></button><button data-v="ox">OX<small>참·거짓 100제</small></button></div>
       <div class="stat">
         <div><b id="stTotal">0</b><span id="stTotalL">전체 용어</span></div>
         <div><b id="stWrong">0</b><span>오답 노트</span></div>
@@ -287,6 +287,8 @@ html.pc .swipe-tip{cursor:pointer}
       <button class="btn sec2" id="btnWrong">오답 노트 복습</button>
     </div>
   </section>
+
+  <section id="oxScreen" class="screen"></section>
 
   <!-- QUIZ -->
   <section id="quiz" class="screen">
@@ -1454,7 +1456,12 @@ function renderHome(){
   const st = $("btnStart"); st.disabled = pool === 0; st.textContent = pool ? `${n}문제 시작하기` : "주차를 선택하세요";
   const bw = $("btnWrong"); bw.disabled = wrongIds.length === 0; bw.textContent = wrongIds.length ? `오답 노트 복습 (${wrongIds.length})` : "오답 노트가 비어 있어요";
 }
-document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => { S.mode = b.dataset.v; save(); renderHome(); });
+function setMode(v){
+  S.mode = v; save();
+  if (v === "ox" && window.OXApp) { show("oxScreen"); window.OXApp.open(); }
+  else { if (S.mode === "ox") S.mode = "term"; show("home"); renderHome(); }
+}
+document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => setMode(b.dataset.v));
 document.querySelectorAll("#segCount button").forEach(b => b.onclick = () => { S.count = Number(b.dataset.v); save(); renderHome(); });
 $("swHide").onclick = () => { S.hide = !S.hide; save(); renderHome(); };
 document.querySelectorAll("#segView button").forEach(b => b.onclick = () => { S.view = b.dataset.v; save(); renderHome(); });
@@ -1904,7 +1911,421 @@ function openSheet(it){
 }
 
 renderHome();
+window.NV = { setMode, startOX(){ if (location.hash === "#ox" || S.mode === "ox") setMode("ox"); } };
 try { speechSynthesis.getVoices(); } catch (e) {}
+})();
+</script>
+<template id="oxTpl"><style>
+:host{
+  --g:#0FBF83; --g-d:#07966A; --g-bg:#E3F8F0; --g-ink:#067A56;
+  --b:#3182F6; --b-bg:#E8F3FF; --b-d:#1B64DA;
+  --r:#F0444F; --r-bg:#FDECEE; --r-d:#D22030;
+  --ink:#191F28; --ink2:#4E5968; --mute:#8B95A1; --line:#E5E8EB; --bg:#F2F4F6; --card:#fff;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+#app{position:relative;width:100%;height:100%;background:var(--card);overflow:hidden;display:flex;flex-direction:column;color:var(--ink);font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}
+.screen.on{display:flex}
+[hidden]{display:none!important}
+
+/* HOME */
+#home{background:var(--bg)}
+.scroll{flex:1;overflow-y:auto;padding:calc(var(--sat) + 20px) 20px 24px;-webkit-overflow-scrolling:touch}
+.brand{display:flex;align-items:center;gap:10px;margin:4px 0}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--ink);display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;letter-spacing:-.5px}
+.logo i{font-style:normal;color:var(--b)} .logo em{font-style:normal;color:var(--r)}
+.brand h1{margin:0;font-size:22px;font-weight:900;letter-spacing:-.6px;flex:1}
+.brand a{font-size:13px;font-weight:700;color:var(--g-ink);text-decoration:none;background:var(--g-bg);padding:7px 11px;border-radius:10px}
+.tag{margin:6px 0 20px;color:var(--ink2);font-size:14.5px;line-height:1.5}
+.stat{display:flex;gap:10px;margin-bottom:18px}
+.stat>div{flex:1;background:var(--card);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-size:22px;font-weight:900;letter-spacing:-.5px}
+.stat span{font-size:12.5px;color:var(--mute)}
+.sec{background:var(--card);border-radius:18px;padding:18px 16px;margin-bottom:12px}
+.sec h2{margin:0 0 12px;font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.sec h2 small{font-weight:500;color:var(--mute);font-size:12.5px}
+.chs{display:grid;gap:8px}
+.ch{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);text-align:left;transition:.15s}
+.ch .ck{width:22px;height:22px;border-radius:7px;border:1.5px solid #C9CED4;display:grid;place-items:center;flex:none;transition:.15s}
+.ch .ck svg{opacity:0}
+.ch .tx{flex:1;min-width:0}
+.ch .tx b{display:block;font-size:14.5px;font-weight:700}
+.ch .tx span{font-size:12.5px;color:var(--mute)}
+.ch .n{font-size:12.5px;color:var(--mute);font-weight:500;text-align:right}
+.ch .n em{display:block;font-style:normal;font-size:11px;color:var(--g-ink);font-weight:700}
+.ch.on{border-color:var(--g);background:var(--g-bg)}
+.ch.on .ck{background:var(--g);border-color:var(--g)}
+.ch.on .ck svg{opacity:1}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;padding:9px 0;border-radius:9px;font-size:14px;font-weight:500;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}
+.row+.row{border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+.row .l b{display:block;font-size:14.5px;font-weight:700}
+.row .l span{font-size:12.5px;color:var(--mute)}
+.seg.mini{flex:none;padding:3px}
+.seg.mini button{flex:none;padding:6px 10px;font-size:13px}
+.sw{width:48px;height:28px;border-radius:99px;background:#D1D6DB;position:relative;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.sw.on{background:var(--g)} .sw.on::after{left:23px}
+.foot{padding:12px 20px calc(var(--sab) + 14px);background:var(--bg);display:grid;gap:8px}
+.btn{width:100%;padding:16px;border-radius:16px;font-size:16.5px;font-weight:700;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--g);color:#fff}
+.btn.pri:disabled{background:#C9CED4;cursor:default}
+.btn.sec2{background:#fff;color:var(--ink)}
+.btn.sec2:disabled{color:#B0B8C1;cursor:default}
+.btn.dark{background:var(--ink);color:#fff}
+
+/* QUIZ */
+.qtop{display:flex;align-items:center;gap:12px;padding:calc(var(--sat) + 12px) 16px 8px}
+.icon-btn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--ink2);flex:none}
+.bar{flex:1;height:8px;background:var(--bg);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--g);border-radius:99px;transition:width .3s}
+.cnt{font-size:13px;font-weight:700;color:var(--mute);font-family:var(--mono);min-width:48px;text-align:right}
+.qbody{flex:1;min-height:0;overflow-y:auto;padding:8px 22px 12px;display:flex;flex-direction:column}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;background:var(--bg);color:var(--ink2)}
+.chip.again{background:#FFF3E2;color:#C46A00}
+.chip.st{background:var(--g-bg);color:var(--g-ink)}
+.qnum{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--mute);margin-bottom:8px}
+.stmt{font-size:20px;line-height:1.6;font-weight:700;letter-spacing:-.4px;word-break:keep-all;overflow-wrap:anywhere;margin:0}
+.stmt code,.exp code{font-family:var(--mono);font-size:.88em;background:var(--bg);padding:1px 5px;border-radius:5px;font-weight:500}
+.spacer{flex:1;min-height:12px}
+.fb{border-radius:18px;padding:16px 16px 14px;margin-top:18px;animation:up .22s ease-out}
+.fb.ok{background:var(--g-bg)} .fb.ng{background:var(--r-bg)}
+.fb h3{margin:0 0 8px;font-size:16px;font-weight:900;display:flex;align-items:center;gap:8px}
+.fb.ok h3{color:var(--g-ink)} .fb.ng h3{color:var(--r-d)}
+.fb h3 .pill{font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:7px;background:#fff}
+.exp{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink2);word-break:keep-all;overflow-wrap:anywhere}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.qfoot{padding:10px 16px calc(var(--sab) + 14px)}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ox button{height:min(26vh,150px);border-radius:22px;display:grid;place-items:center;transition:transform .08s,background .15s,opacity .15s,box-shadow .15s;position:relative}
+.ox button:active{transform:scale(.97)}
+.ox svg{width:56px;height:56px}
+.ox .o{background:var(--b-bg);color:var(--b)}
+.ox .x{background:var(--r-bg);color:var(--r)}
+.ox kbd{position:absolute;bottom:10px;font-family:var(--mono);font-size:11px;font-weight:700;opacity:.55;display:none}
+.ox.done button{cursor:default}
+.ox.done button:not(.pick):not(.ans){opacity:.35}
+.ox .o.pick{background:var(--b);color:#fff} .ox .x.pick{background:var(--r);color:#fff}
+.ox .ans{box-shadow:0 0 0 3px var(--g) inset}
+.ox .mark{position:absolute;top:10px;right:12px;font-size:12px;font-weight:900;padding:3px 7px;border-radius:7px;background:var(--g);color:#fff}
+.next{margin-top:10px}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* RESULT */
+#result{background:var(--bg)}
+.res-head{background:#fff;border-radius:22px;padding:24px 20px;text-align:center;margin-bottom:12px}
+.ring{width:140px;height:140px;margin:6px auto 14px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct b{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1}
+.ring .pct span{font-size:12.5px;color:var(--mute);margin-top:4px}
+.res-head h2{margin:0 0 4px;font-size:20px;font-weight:900}
+.res-head p{margin:0;color:var(--ink2);font-size:14px}
+.li{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:8px}
+.li .top{display:flex;gap:8px;align-items:flex-start}
+.li .badge{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff}
+.li .badge.o{background:var(--b)} .li .badge.x{background:var(--r)}
+.li .q{font-size:14.5px;font-weight:700;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.li .q small{display:block;font-family:var(--mono);color:var(--mute);font-weight:700;font-size:11.5px;margin-bottom:2px}
+.li .exp{font-size:13.5px;margin-top:8px}
+.empty{text-align:center;color:var(--mute);padding:20px;font-size:14px}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 110px);transform:translateX(-50%) translateY(10px);background:rgba(25,31,40,.92);color:#fff;font-size:14px;padding:10px 16px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none;z-index:50;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.pc-keys{display:none}
+
+/* PC */
+:host(.pc) .scroll{padding:32px 40px}
+:host(.pc) .chs{grid-template-columns:1fr 1fr}
+:host(.pc) .foot{grid-template-columns:1fr 1fr;padding-left:40px;padding-right:40px}
+:host(.pc) .qbody{padding:16px 56px}
+:host(.pc) .stmt{font-size:24px}
+:host(.pc) .exp{font-size:15.5px}
+:host(.pc) .qfoot{padding:12px 40px 18px}
+:host(.pc) .ox button{height:120px}
+:host(.pc) .ox kbd{display:block}
+:host(.pc) .pc-keys{display:flex;justify-content:center;gap:16px;font-size:12.5px;color:var(--mute);padding:10px 0 0}
+:host(.pc) .pc-keys kbd{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;margin-right:4px}
+
+.mode{display:flex;background:#fff;border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
+.mode button{flex:1;padding:11px 0;border-radius:11px;font-size:15px;font-weight:700;color:var(--mute)}
+.mode button.on{background:var(--ink);color:#fff}
+.mode button small{display:block;font-size:11.5px;font-weight:500;opacity:.75;margin-top:1px}
+.logo.nv{background:var(--g);font-size:17px;box-shadow:0 6px 14px rgba(15,191,131,.35)}
+</style><div id="app">
+  <section id="home" class="screen on">
+    <div class="scroll">
+      <div class="brand"><div class="logo nv">NV</div><h1>Net Voca</h1></div>
+      <p class="tag">네트워크 구조 및 설계 <b>OX 100제</b>. 고르면 바로 해설이 나와요.</p>
+      <div class="mode" id="modeSeg"><button data-v="term">용어<small>예문 빈칸 채우기</small></button><button data-v="abbr">약어<small>풀네임 쓰기</small></button><button data-v="ox" class="on">OX<small>참·거짓 100제</small></button></div>
+      <div class="stat">
+        <div><b id="stTotal">0</b><span>선택한 문제</span></div>
+        <div><b id="stWrong">0</b><span>오답 노트</span></div>
+        <div><b id="stRate">–</b><span>누적 정답률</span></div>
+      </div>
+      <div class="sec">
+        <h2>범위 선택 <small id="selCnt"></small></h2>
+        <div class="chs" id="chList"></div>
+      </div>
+      <div class="sec">
+        <h2>문제 수</h2>
+        <div class="seg" id="segCount"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="0">전체</button></div>
+      </div>
+      <div class="sec">
+        <h2>설정</h2>
+        <div class="row"><div class="l"><b>출제 순서</b><span>번호순은 시험지 순서 그대로</span></div><div class="seg mini" id="segOrder"><button data-v="rand">랜덤</button><button data-v="seq">번호순</button></div></div>
+        <div class="row"><div class="l"><b>틀린 문제 다시 풀기</b><span>틀리면 세션 맨 끝에 한 번 더 나와요</span></div><button class="sw" id="swAgain" aria-label="틀린 문제 다시 풀기"></button></div>
+        <div class="row"><div class="l"><b>효과음</b><span>정답·오답 소리</span></div><button class="sw" id="swSound" aria-label="효과음"></button></div>
+        <div class="row"><div class="l"><b>기록 초기화</b><span>오답 노트와 정답률을 지워요</span></div><button class="chip" id="btnReset" style="padding:8px 12px">초기화</button></div>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="btn pri" id="btnStart">시작하기</button>
+      <button class="btn sec2" id="btnWrong">오답 노트 복습</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="screen">
+    <div class="qtop">
+      <button class="icon-btn" id="btnQuit" aria-label="그만하기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="cnt" id="cnt">0/0</div>
+    </div>
+    <div class="qbody" id="qbody">
+      <div class="chips" id="chips"></div>
+      <div class="qnum" id="qnum"></div>
+      <p class="stmt" id="stmt"></p>
+      <div id="fb"></div>
+      <div class="spacer"></div>
+    </div>
+    <div class="qfoot">
+      <div class="ox" id="ox">
+        <button class="o" data-v="1" aria-label="O (맞다)"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="7"><circle cx="28" cy="28" r="20"/></svg><kbd>O · ←</kbd></button>
+        <button class="x" data-v="0" aria-label="X (틀리다)"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M12 12l32 32M44 12L12 44"/></svg><kbd>X · →</kbd></button>
+      </div>
+      <button class="btn dark next" id="btnNext" hidden>다음 문제</button>
+      <div class="pc-keys"><span><kbd>O</kbd><kbd>←</kbd>맞다</span><span><kbd>X</kbd><kbd>→</kbd>틀리다</span><span><kbd>Enter</kbd>다음</span><span><kbd>Esc</kbd>그만하기</span></div>
+    </div>
+  </section>
+
+  <section id="result" class="screen">
+    <div class="scroll" id="resScroll">
+      <div class="res-head">
+        <div class="ring"><svg width="140" height="140"><circle cx="70" cy="70" r="60" fill="none" stroke="#E5E8EB" stroke-width="12"/><circle id="ringArc" cx="70" cy="70" r="60" fill="none" stroke="var(--g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="377" style="transition:stroke-dashoffset .8s ease"/></svg><div class="pct"><b id="resPct">0%</b><span id="resSub"></span></div></div>
+        <h2 id="resTitle"></h2>
+        <p id="resDesc"></p>
+      </div>
+      <div class="sec" style="padding:16px 0 4px;background:none">
+        <h2 style="padding:0 4px">틀린 문제 <small id="resCnt"></small></h2>
+        <div id="resList"></div>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="btn pri" id="btnRetry">틀린 문제 다시 풀기</button>
+      <button class="btn sec2" id="btnHome">처음으로</button>
+    </div>
+  </section>
+</div><div class="toast" id="toast"></div></template>
+<script>
+(function(){
+const HOST = document.getElementById("oxScreen");
+const R = HOST.attachShadow({ mode: "open" });
+R.appendChild(document.getElementById("oxTpl").content.cloneNode(true));
+
+const OX = [{"n":1,"q":"REST는 HTTP처럼 표준 문서로 정의된 통신 프로토콜이다.","a":0,"e":"REST는 프로토콜이 아니라 Roy Fielding(2000)이 정리한 6가지 제약(Client-Server, Stateless, Cacheable, Uniform Interface, Layered System, Code on Demand) 기반의 아키텍처 설계 스타일입니다.","c":5},{"n":2,"q":"REST의 6가지 제약 중 Code on Demand는 유일한 선택(optional) 제약으로, 없어도 REST라고 할 수 있다.","a":1,"e":"Code on Demand는 서버가 JavaScript 같은 실행 코드를 내려보낼 수 있다는 선택 제약이며, 나머지 5개 제약과 달리 지키지 않아도 REST입니다.","c":5},{"n":3,"q":"Uniform Interface는 URI로 자원을 식별하고 표준 메서드로 조작하게 하는 REST의 핵심 제약이다.","a":1,"e":"Uniform Interface는 자원 식별, 표현을 통한 조작, 자기 서술적 메시지, HATEOAS로 구성되며, 모든 API가 같은 문법을 쓰게 하는 REST의 핵심입니다.","c":5},{"n":4,"q":"Richardson Maturity Model의 Level 2는 HTTP 메서드와 상태 코드를 의미대로 사용하는 단계로, 실무 표준이자 이번 수업의 목표선이다.","a":1,"e":"Level 0은 URI·POST 하나, Level 1은 자원별 URI, Level 2는 메서드+상태 코드의 의미대로 사용, Level 3는 HATEOAS입니다. 실무 REST API는 최소 Level 2를 넘어야 합니다.","c":5},{"n":5,"q":"모든 응답을 200 OK로 보내고 Body에 {\"success\": false}를 담는 방식은 권장되는 오류 처리 방식이다.","a":0,"e":"이는 대표적인 안티패턴입니다. 캐시·모니터링·재시도 로직·DevTools는 모두 상태 코드를 기준으로 동작하므로, 실패는 404·409·422 등 알맞은 상태 코드로 알려야 합니다.","c":5},{"n":6,"q":"GET /getStudent?id=10 보다 GET /students/10이 권장되는 이유는 URI는 자원(명사)을, Method는 행위(동사)를 담당하기 때문이다.","a":1,"e":"URI에 동사를 넣지 않고, 복수형 컬렉션 + id로 자원을 식별하며 행위는 GET·POST·PATCH·DELETE 같은 메서드로 표현합니다.","c":5},{"n":7,"q":"3학년 학생만 조회할 때는 GET /students/grade/3처럼 경로(path)에 조건을 넣는 것이 권장된다.","a":0,"e":"경로는 자원 '식별', 쿼리는 '조건'을 표현합니다. 필터는 GET /students?grade=3처럼 쿼리 파라미터로 쓰는 것이 권장됩니다.","c":5},{"n":8,"q":"비밀번호나 토큰은 HTTPS로 암호화되므로 URI의 쿼리 파라미터에 넣어도 안전하다.","a":0,"e":"민감 정보를 URI·쿼리에 넣으면 서버 로그와 브라우저 기록에 그대로 남습니다. 비밀번호·토큰은 Body나 Authorization 헤더로 보내야 합니다.","c":5},{"n":9,"q":"같은 URI(/students/10)라도 Accept 헤더에 따라 JSON, CSV, HTML 등 서로 다른 표현(Representation)을 받을 수 있다.","a":1,"e":"Content Negotiation입니다. 클라이언트는 Accept로 원하는 형식을 말하고 서버는 Content-Type으로 실제 형식을 알려 줍니다. 지원하지 않으면 406 Not Acceptable입니다.","c":5},{"n":10,"q":"API 응답 표현(Representation)에는 DB 테이블의 모든 컬럼(password_hash 등 포함)을 그대로 담는 것이 좋다.","a":0,"e":"표현은 DB 테이블과 같지 않습니다. 클라이언트가 알아야 할 것만 담는 계약이므로 password_hash, 내부 메모 같은 컬럼은 응답에 넣지 않습니다.","c":5},{"n":11,"q":"POST로 자원 생성에 성공하면 201 Created와 함께 Location 헤더로 새 자원의 URI를 알려 주는 것이 좋다.","a":1,"e":"새 id는 서버가 정하므로 Location 헤더(그리고 보통 Body)로 새 자원 URI를 돌려주면 클라이언트가 바로 GET할 수 있습니다. 200만 쓰면 생성 여부가 흐려집니다.","c":5},{"n":12,"q":"DELETE /students/11을 여러 번 보내도 DB 상태는 똑같이 '없음'이므로 DELETE는 멱등(idempotent)하다.","a":1,"e":"멱등은 여러 번 보내도 결과 상태가 같다는 뜻입니다. GET·PUT·DELETE는 멱등하므로 재시도가 안전합니다.","c":5},{"n":13,"q":"POST는 멱등하므로 네트워크 오류가 나면 자유롭게 재시도해도 중복 생성 위험이 없다.","a":0,"e":"POST는 멱등하지 않습니다. 재시도하면 같은 자원이 중복 생성될 수 있으므로 Idempotency-Key 같은 장치가 필요합니다.","c":5},{"n":14,"q":"PUT 요청 Body에서 빠진 필드는 기존 값이 그대로 유지된다.","a":0,"e":"PUT은 자원 전체를 교체하는 계약이므로 빠진 필드는 삭제(null)·기본값으로 간주됩니다. 보낸 필드만 바꾸고 나머지를 유지하는 것은 PATCH입니다.","c":5},{"n":15,"q":"GET /cancelEnrollment?id=5처럼 GET으로 상태를 바꾸면, 크롤러나 브라우저 프리페치가 의도치 않게 수강을 취소할 수 있다.","a":1,"e":"GET은 안전(safe)해야 하는 메서드입니다. 어떤 경우든 GET으로 상태를 변경하지 않고 PATCH·POST 등으로 표현해야 합니다.","c":5},{"n":16,"q":"FastAPI는 JSON 문법은 맞지만 값이 규칙을 위반한 요청(예: grade=7)에 대해 500 Internal Server Error를 반환한다.","a":0,"e":"Schema(Pydantic) 검증 실패는 422 Unprocessable Content입니다. 400은 JSON 자체가 깨진 경우, 500은 서버 측 예외로 클라이언트 잘못이 아닌 경우입니다.","c":5},{"n":17,"q":"FastAPI가 422를 반환했다면 handler 코드는 이미 실행된 뒤에 오류가 발생한 것이다.","a":0,"e":"422는 Router 다음 Validation(Pydantic) 단계에서 반환됩니다. 즉 handler 코드는 실행조차 되지 않았습니다. 500이면 handler 이후 단계의 문제입니다.","c":5},{"n":18,"q":"response_model을 지정하면 DB 객체에 password_hash가 있어도 응답에서 자동으로 걸러진다.","a":1,"e":"response_model=StudentOut처럼 응답 Schema를 지정하면 출력도 검증·필터링됩니다. 입력 검증만큼 출력 필터링이 중요합니다.","c":5},{"n":19,"q":"Offset 방식 페이지네이션은 대용량 데이터에서도 깊은 페이지까지 일정한 속도를 보장한다.","a":0,"e":"Offset은 앞의 행을 세고 버리므로 뒤로 갈수록 느려지고 중간 삽입 시 중복·누락이 생깁니다. 대용량에서 일정한 속도는 Cursor(Keyset) 방식의 장점입니다.","c":5},{"n":20,"q":"응답에 새 필드를 추가하는 것은 하위 호환을 깨는 변경이므로 반드시 새 버전(/v2)이 필요하다.","a":0,"e":"새 필드 추가·선택 요청 필드 추가·새 endpoint 추가는 호환 유지(Non-breaking) 변경입니다. 필드 이름 변경·삭제, 타입 변경, 선택→필수 변경이 Breaking입니다.","c":5},{"n":21,"q":"OpenAPI는 REST API 명세 표준의 이름이고, Swagger는 그 문서·테스트 UI 도구의 이름이다.","a":1,"e":"Swagger = 도구, OpenAPI = 명세 표준입니다. FastAPI는 /openapi.json, /docs(Swagger UI), /redoc을 자동으로 만들어 줍니다.","c":5},{"n":22,"q":"Stateless란 서버에 DB를 포함한 어떤 데이터도 저장하지 않는다는 뜻이다.","a":0,"e":"Stateless는 '대화 상태(session state)'를 서버 메모리에 두지 않는다는 뜻입니다. 자원 상태(DB)는 있어도 되며, 공유 상태는 DB·Redis에 둡니다.","c":5},{"n":23,"q":"Origin은 scheme + host + port로 구성되며, path와 query는 Origin에 포함되지 않는다.","a":1,"e":"Origin은 브라우저 보안 경계의 단위이며 scheme·host·port 세 요소가 모두 같아야 같은 Origin입니다.","c":5},{"n":24,"q":"http://localhost:5500과 http://127.0.0.1:5500은 같은 컴퓨터를 가리키므로 같은 Origin이다.","a":0,"e":"브라우저는 host를 문자열로 비교하므로 localhost와 127.0.0.1은 다른 Origin입니다. 실습에서 가장 흔한 CORS 혼란의 원인입니다.","c":5},{"n":25,"q":"CORS는 브라우저의 규칙이므로 curl이나 Python requests로 보낸 요청은 CORS 때문에 차단되지 않는다.","a":1,"e":"CORS(SOP)는 브라우저 안의 사용자를 보호하는 장치입니다. curl·Postman·서버 간 호출에는 적용되지 않습니다. 그래서 'curl은 되는데 브라우저만 안 되면' 거의 CORS입니다.","c":5},{"n":26,"q":"Console에 CORS 오류가 떴다면 서버는 요청을 전혀 받지 못한 것이다.","a":0,"e":"Simple Request의 경우 서버는 요청을 받아 처리(DB 수정까지)하고 응답도 보냈지만, Access-Control-Allow-Origin이 없어 브라우저가 JS에 응답을 넘기지 않은 것일 수 있습니다.","c":5},{"n":27,"q":"Content-Type: application/json으로 POST하는 cross-origin fetch 요청은 Preflight(OPTIONS) 요청을 발생시킨다.","a":1,"e":"Simple Request의 Content-Type은 text/plain, application/x-www-form-urlencoded, multipart/form-data뿐입니다. application/json, PUT·PATCH·DELETE, Authorization 헤더는 Preflight를 발생시킵니다.","c":5},{"n":28,"q":"쿠키를 포함한 요청(credentials)에 대해 서버가 Access-Control-Allow-Origin: * 로 응답하면 브라우저가 거부한다.","a":1,"e":"'*' + credentials는 규격상 성립하지 않는 조합입니다. 로그인·개인정보가 있는 API는 허용 Origin을 명시적으로 열거해야 합니다.","c":5},{"n":29,"q":"Access-Control-Expose-Headers를 설정하지 않아도 JS는 cross-origin 응답의 Location 헤더를 항상 읽을 수 있다.","a":0,"e":"Expose-Headers를 빼먹으면 r.headers.get(\"Location\")이 null이 됩니다. 201 응답의 새 URI를 JS가 읽게 하려면 expose_headers=[\"Location\"]이 필요합니다.","c":5},{"n":30,"q":"TLS가 제공하는 세 가지 보안 목표는 기밀성(Confidentiality), 무결성(Integrity), 인증(Authentication)이다.","a":1,"e":"기밀성은 대칭키 암호(AES-GCM 등), 무결성은 MAC/AEAD 인증 태그, 인증은 인증서 + 전자서명이 담당합니다.","c":6},{"n":31,"q":"TLS는 공개키 암호가 대칭키 암호보다 빠르기 때문에 실제 데이터 암호화에 공개키 암호를 사용한다.","a":0,"e":"공개키 암호는 대칭키보다 수백~수천 배 느립니다. TLS는 공개키 기술로 키를 교환(ECDHE)하고, 실제 데이터는 빠른 대칭키(AES)로 암호화하는 하이브리드 방식을 씁니다.","c":6},{"n":32,"q":"Forward Secrecy 덕분에 나중에 서버 개인키가 유출되더라도 과거에 녹화된 TLS 대화는 풀 수 없다.","a":1,"e":"세션 키는 연결마다 새로 만들어지고 연결 종료 시 폐기되므로, 서버 개인키가 나중에 유출돼도 과거 대화를 복호화할 수 없습니다.","c":6},{"n":33,"q":"해시는 단방향 함수이므로 해시값으로부터 원문을 되돌릴 수 없다.","a":1,"e":"해시는 단방향·고정 길이·눈사태 효과·충돌 저항의 성질을 가집니다. 같은 입력은 항상 같은 출력을 내지만 출력으로 입력을 복원할 수는 없습니다.","c":6},{"n":34,"q":"전자서명은 데이터를 암호화해 다른 사람이 내용을 읽지 못하게 숨기는 기술이다.","a":0,"e":"서명은 데이터를 숨기지 않습니다. 누구나 읽을 수 있지만 바꾸면 들킵니다(무결성 + 발급자 증명). 이것이 JWT가 암호화가 아닌 이유입니다.","c":6},{"n":35,"q":"HTTPS 인증서는 해당 사이트가 피싱 사이트가 아닌 '믿을 수 있는 착한 사이트'임을 보증한다.","a":0,"e":"인증서는 '이 서버가 그 도메인의 주인'임만 보증합니다. 피싱 사이트도 자기 도메인의 인증서는 쉽게 받을 수 있습니다.","c":6},{"n":36,"q":"인증서 체인 검증에서 브라우저가 처음부터 신뢰하는 출발점은 OS·브라우저 Trust Store에 내장된 Root CA이다.","a":1,"e":"브라우저는 Leaf → Intermediate → Root 순서로 서명을 검증하며, 신뢰의 출발점은 미리 설치된 Root CA(자기 서명)입니다.","c":6},{"n":37,"q":"HTTPS를 적용하면 XSS와 SQL Injection 공격도 함께 방어된다.","a":0,"e":"TLS는 '네트워크 구간'만 지킵니다. 브라우저 안의 XSS, 서버 로직의 IDOR, DB의 SQL Injection은 각각 출력 이스케이프·CSP, 소유권 검사, 파라미터 바인딩으로 따로 막아야 합니다.","c":6},{"n":38,"q":"HSTS(Strict-Transport-Security) 헤더는 브라우저가 해당 사이트에 HTTPS로만 접속하도록 강제해 SSL Strip 공격을 막는다.","a":1,"e":"예: Strict-Transport-Security: max-age=31536000 → 1년간 HTTPS로만 접속하게 하여 http:// 첫 요청을 가로채는 공격을 방지합니다.","c":6},{"n":39,"q":"인증(Authentication)은 '무엇을 해도 되는가'를, 인가(Authorization)는 '당신은 누구인가'를 확인하는 것이다.","a":0,"e":"반대입니다. 인증(AuthN)은 '누구인가', 인가(AuthZ)는 '무엇을 해도 되는가'입니다. 인증이 먼저 이루어져야 인가를 판단할 수 있습니다.","c":6},{"n":40,"q":"403 Forbidden은 보통 토큰 만료 때문이므로 다시 로그인하면 해결된다.","a":0,"e":"토큰이 없거나 만료된 경우는 401 Unauthorized(인증 실패)입니다. 403은 신원은 확인됐지만 권한이 없는 인가 실패라 다시 로그인해도 해결되지 않습니다.","c":6},{"n":41,"q":"'비밀번호 + 보안 질문' 조합은 두 가지를 확인하므로 MFA(다중 요소 인증)에 해당한다.","a":0,"e":"MFA는 서로 다른 '종류'의 요소(지식·소유·생체)를 조합해야 합니다. 비밀번호와 보안 질문은 둘 다 지식 요소이므로 MFA가 아닙니다.","c":6},{"n":42,"q":"비밀번호를 SHA-256 한 번으로만 해시해 저장하면 같은 비밀번호는 같은 해시가 되고, GPU 대입 공격에 취약하다.","a":1,"e":"단순 해시는 너무 빠르고 Salt가 없어 레인보우 테이블과 대량 대입에 취약합니다. Argon2id·bcrypt 같은 느린 해시 + Salt를 사용해야 합니다.","c":6},{"n":43,"q":"Salt는 비밀 값이므로 해시와 분리해 별도의 안전한 저장소에 보관해야 한다.","a":0,"e":"Salt는 비밀이 아니며 해시 문자열 안에 함께 저장됩니다($argon2id$…$salt$hash). 역할은 사람마다 해시를 다르게 만들어 미리 만든 레인보우 테이블을 무력화하는 것입니다.","c":6},{"n":44,"q":"Argon2id·bcrypt 같은 비밀번호 해시는 공격자의 대량 대입 비용을 높이기 위해 일부러 느리게 설계되었다.","a":1,"e":"정상 로그인은 0.1초가 걸려도 불편하지 않지만, 10억 개를 대입하는 공격자에게는 0.1초 × 10억 = 약 3년이 됩니다.","c":6},{"n":45,"q":"로그인 실패 시 '아이디 없음'과 '비밀번호 틀림'을 구분해서 알려 주는 것이 보안상 바람직하다.","a":0,"e":"둘을 구분하면 계정 존재 여부가 노출됩니다. 로그인 실패 메시지는 모호하게 하고 401로 응답하는 것이 원칙입니다.","c":6},{"n":46,"q":"Session 방식에서 쿠키에는 의미 없는 무작위 Session ID만 담기고, 사용자 정보는 서버의 세션 저장소에 있다.","a":1,"e":"세탁소 번호표처럼 sid 자체에는 정보가 없고, 서버가 메모리·Redis·DB 저장소에서 sid로 사용자 정보를 조회합니다. 그래서 즉시 로그아웃이 쉽습니다.","c":6},{"n":47,"q":"HttpOnly 속성이 설정된 쿠키는 JavaScript의 document.cookie로 읽을 수 없다.","a":1,"e":"HttpOnly는 XSS로 세션 쿠키를 탈취하는 것을 막습니다. Secure는 HTTPS에서만 전송, SameSite는 CSRF 방어 속성입니다.","c":6},{"n":48,"q":"SameSite=None 쿠키는 Secure 속성 없이도 정상적으로 사용할 수 있다.","a":0,"e":"SameSite=None은 모든 요청에 쿠키를 보내므로 반드시 Secure와 함께 설정해야 합니다. Secure가 없으면 쿠키가 붙지 않는 장애가 생깁니다.","c":6},{"n":49,"q":"JWT의 Header와 Payload는 Base64URL로 인코딩만 되어 있어 누구나 디코딩해 내용을 읽을 수 있다.","a":1,"e":"JWT(JWS)는 서명만 할 뿐 암호화가 아닙니다. 그래서 Payload에 비밀번호·주민번호·성적 같은 민감 정보를 넣으면 안 됩니다.","c":6},{"n":50,"q":"JWT의 Payload에서 role을 student에서 professor로 바꾸면, 서명이 맞지 않아 서버 검증에서 거부된다.","a":1,"e":"서명은 header.payload를 서버 키로 계산한 값이므로 내용이 바뀌면 서명이 불일치합니다. 읽을 수는 있지만 고칠 수는 없습니다(홀로그램 입장권 비유).","c":6},{"n":51,"q":"JWT 방식은 Session 방식보다 만료 전에 특정 사용자를 즉시 로그아웃(강제 무효화)시키기 쉽다.","a":0,"e":"Session은 저장소에서 삭제하면 즉시 차단되지만, JWT는 서버가 기억하지 않으므로 만료 전에는 무효화가 어렵습니다(블랙리스트 필요). 대신 Scale-out에 유리합니다.","c":6},{"n":52,"q":"Access Token은 짧은 수명(예: 5~15분)으로, Refresh Token은 긴 수명으로 운영하는 것이 일반적이다.","a":1,"e":"Access Token은 모든 요청에 쓰이므로 짧게 해 탈취 피해를 줄이고, Refresh Token은 재발급 endpoint에서만 쓰며 HttpOnly 쿠키·DB 기록으로 깊이 보관합니다.","c":6},{"n":53,"q":"OAuth 2.0은 사용자의 비밀번호를 제3자 앱에 넘겨 주는 방식으로 권한을 위임한다.","a":0,"e":"OAuth 2.0에서 비밀번호는 Authorization Server(예: 구글 로그인 화면)에만 입력하고, 앱은 scope가 제한된 Access Token만 받습니다(발레파킹 키 비유).","c":6},{"n":54,"q":"OAuth 2.0 자체는 인가(권한 위임) 프로토콜이며, '구글로 로그인'처럼 신원까지 받으려면 OpenID Connect(ID Token)를 얹는다.","a":1,"e":"OAuth는 권한 위임을 위한 표준이고, 인증(신원 확인)은 그 위에 OpenID Connect를 사용해 ID Token으로 처리합니다.","c":6},{"n":55,"q":"API Key만으로도 요청을 보낸 사용자가 누구인지 식별할 수 있다.","a":0,"e":"API Key는 '어떤 앱·프로젝트'를 식별하는 값이지 사용자를 나타내지 않습니다. 사용자별 데이터가 있다면 세션·토큰 같은 사용자 인증이 따로 필요합니다.","c":6},{"n":56,"q":"IDOR은 인증은 했지만 자원의 소유권 검사를 하지 않아, URL의 id만 바꾸면 남의 데이터에 접근할 수 있는 취약점이다.","a":1,"e":"예: /students/2026001/grades → 2026002로 바꾸면 남의 성적이 보이는 경우입니다. 서버에서 path의 id와 토큰의 sub를 비교하고 실패 시 403(또는 404)으로 막습니다.","c":6},{"n":57,"q":"SQL Injection의 가장 근본적인 방어책은 따옴표 같은 위험 문자를 블랙리스트로 지우는 입력 필터링이다.","a":0,"e":"블랙리스트 필터링은 언제나 우회됩니다. 핵심은 파라미터 바인딩(Prepared Statement)·ORM으로 데이터와 명령을 구조적으로 분리하는 것입니다.","c":6},{"n":58,"q":"HTTP 기본 모델에서 서버는 클라이언트의 요청을 받기 전에는 먼저 데이터를 보낼 수 없다.","a":1,"e":"HTTP는 Client-initiated 요청/응답 모델입니다. 게다가 클라이언트는 대부분 NAT·방화벽 뒤에 있어 서버가 먼저 연결할 수도 없으므로, 클라이언트가 연결을 열어 두는 방식이 필요합니다.","c":7},{"n":59,"q":"Polling 주기를 3초에서 1초로 줄이면 서버 요청 수는 줄어들고 평균 감지 지연도 줄어든다.","a":0,"e":"Polling 요청률은 '사용자 수 ÷ 주기'이므로 주기를 줄이면 요청 수는 3배로 늘어납니다(1만 명 기준 3,333 → 10,000 req/s). 지연과 비용을 동시에 줄일 수 없는 것이 Polling의 한계입니다.","c":7},{"n":60,"q":"Long Polling 서버는 대기 중인 요청이 오래 자원을 점유하므로 비동기(async)로 구현해야 한다.","a":1,"e":"스레드 하나가 요청 하나를 30초씩 붙잡는 동기 서버라면 수백 명만 접속해도 스레드가 바닥납니다.","c":7},{"n":61,"q":"SSE(Server-Sent Events)는 하나의 연결로 클라이언트와 서버가 양방향 메시지를 주고받는 기술이다.","a":0,"e":"SSE는 서버 → 클라이언트 단방향 Push입니다. 클라이언트가 서버로 보낼 때는 별도 POST가 필요하며, 양방향(Full-duplex)은 WebSocket입니다.","c":7},{"n":62,"q":"SSE는 Content-Type: text/event-stream을 사용하는 HTTP 응답이며, 각 이벤트는 빈 줄로 끝난다.","a":1,"e":"SSE는 새 프로토콜이 아니라 끝나지 않는 HTTP 응답입니다. 이벤트 끝의 빈 줄(\\n\\n)을 빠뜨리면 브라우저 onmessage가 호출되지 않습니다.","c":7},{"n":63,"q":"SSE 연결이 끊겼다가 재연결될 때 브라우저는 Last-Event-ID 헤더를 자동으로 보내 이어받기를 할 수 있다.","a":1,"e":"서버가 id: 필드로 이벤트 번호를 보내면, 재연결 시 브라우저가 Last-Event-ID를 보내 그 다음 이벤트부터 누락 없이 받을 수 있습니다.","c":7},{"n":64,"q":"SSE는 이미지 같은 바이너리 데이터를 별도 인코딩 없이 그대로 전송할 수 있다.","a":0,"e":"SSE는 UTF-8 텍스트만 전송할 수 있습니다. 텍스트 + 바이너리를 모두 보낼 수 있는 것은 WebSocket입니다.","c":7},{"n":65,"q":"브라우저 내장 EventSource API는 Authorization 헤더를 자유롭게 지정할 수 있어 Bearer 토큰 방식과 잘 맞는다.","a":0,"e":"EventSource에는 커스텀 헤더를 지정할 수 없습니다. 같은 사이트 HttpOnly 쿠키를 쓰거나 fetch 기반 스트림으로 읽어야 합니다.","c":7},{"n":66,"q":"LLM 답변 스트리밍은 SSE 형식을 많이 쓰지만, 질문을 POST Body로 보내야 하므로 EventSource 대신 fetch()로 스트림을 읽는 경우가 많다.","a":1,"e":"질문 1번 → 답변 스트림 1번인 단방향 구조라 SSE면 충분합니다. 다만 'SSE 형식 ≠ EventSource API'로, 수신은 fetch() + ReadableStream을 씁니다.","c":7},{"n":67,"q":"WebSocket 핸드셰이크에 성공하면 서버는 200 OK로 응답한다.","a":0,"e":"WebSocket은 HTTP Upgrade 요청에 101 Switching Protocols로 응답하며, 그 이후 같은 TCP 연결은 더 이상 HTTP가 아닌 WebSocket Frame 통로가 됩니다.","c":7},{"n":68,"q":"Sec-WebSocket-Accept 값은 이후 WebSocket 메시지를 암호화하는 키로 사용된다.","a":0,"e":"Sec-WebSocket-Accept는 Key + 고정 GUID를 SHA-1 후 Base64한 증명값으로, 진짜 WebSocket 서버인지 확인하는 용도일 뿐 암호화·인증이 아닙니다. 보안은 wss(TLS)와 Origin·토큰 검사로 합니다.","c":7},{"n":69,"q":"wss://는 TLS 위에서 동작하는 WebSocket으로, 운영 환경에서는 ws:// 대신 wss://를 사용해야 한다.","a":1,"e":"ws://는 80번 평문, wss://는 443번 TLS + TCP입니다. 또 https 페이지에서 ws://로 연결하면 Mixed Content로 차단됩니다.","c":7},{"n":70,"q":"WebSocket close code 1006은 Close Frame 없이 비정상적으로 연결이 끊겼음을 의미한다.","a":1,"e":"1000 정상 종료, 1001 떠남, 1006 비정상 끊김, 1008 정책 위반, 1009 메시지 과대, 1011 서버 내부 오류입니다. 핸드셰이크 실패 시에도 브라우저는 1006만 알려 줍니다.","c":7},{"n":71,"q":"브라우저는 WebSocket 연결에도 CORS를 적용하므로, 서버가 따로 Origin 헤더를 검사할 필요가 없다.","a":0,"e":"브라우저는 WebSocket에 SOP·CORS를 적용하지 않습니다. 서버가 핸드셰이크 때 Origin을 허용 목록과 비교하지 않으면 Cross-Site WebSocket Hijacking(CSWSH)에 노출됩니다.","c":7},{"n":72,"q":"재연결 시 지수 백오프에 무작위 지터(jitter)를 섞는 이유는 다수 클라이언트가 동시에 재접속하는 thundering herd를 막기 위해서다.","a":1,"e":"서버 재시작 직후 1만 명이 같은 순간 재접속하면 서버가 다시 죽을 수 있습니다. 재연결 시점을 무작위로 흩어 부하를 분산합니다.","c":7},{"n":73,"q":"WebSocket 서버를 여러 대로 늘려도 Redis Pub/Sub 같은 backplane 없이 모든 사용자에게 메시지가 자동으로 전달된다.","a":0,"e":"연결 목록은 서버마다 메모리에 따로 있으므로(연결은 상태), A 서버의 메시지를 B 서버 사용자에게 전하려면 Redis·MQTT·Kafka 같은 Pub/Sub backplane이 필요합니다.","c":7},{"n":74,"q":"WebRTC는 미디어 전송에 TCP를 사용하여 재전송으로 영상 품질을 보장한다.","a":0,"e":"WebRTC는 UDP 기반(SRTP·SCTP over DTLS)입니다. 영상 통화에서는 늦게 오는 정확한 데이터보다 지금의 데이터가 중요하므로 TCP 재전송 대기(HOL blocking)를 피합니다.","c":7},{"n":75,"q":"WebRTC 표준에는 Signaling 방법이 정해져 있지 않아, 보통 WebSocket 등으로 직접 구현한다.","a":1,"e":"Signaling 서버는 SDP(Offer/Answer)와 ICE 후보를 교환하는 '소개' 역할만 하며, 그 방법은 개발자가 정합니다.","c":7},{"n":76,"q":"STUN 서버는 P2P 직접 연결이 실패했을 때 모든 미디어 트래픽을 대신 중계한다.","a":0,"e":"STUN은 NAT 바깥 공인 주소를 알려 주는 가벼운 서버입니다. 직접 연결이 안 될 때 모든 트래픽을 중계하는 것은 TURN 서버입니다.","c":7},{"n":77,"q":"BLE와 MQTT는 같은 계층의 기술이므로 IoT 제품에서는 둘 중 하나만 선택해야 한다.","a":0,"e":"BLE는 무선 링크(Link/PHY) 기술, MQTT는 메시지(Application) 프로토콜로 서로 다른 계층입니다. 실제로는 'BLE 센서 → 폰(Gateway) → MQTT → 서버'처럼 함께 씁니다.","c":7},{"n":78,"q":"MQTT에서 Publisher와 Subscriber는 메시지를 주고받기 위해 서로의 IP 주소를 알아야 한다.","a":0,"e":"MQTT는 Broker 중심 Pub/Sub 구조로, 양쪽 모두 Broker에만 연결하고 Topic으로 만납니다(공간·시간·동기 분리). 구독자를 추가해도 센서 코드는 그대로입니다.","c":7},{"n":79,"q":"MQTT 구독 패턴 inu/+/temp는 발행 토픽 inu/bldg7/301/temp를 수신한다.","a":0,"e":"+는 정확히 한 단계만 대응합니다. inu/bldg7/301/temp는 inu와 temp 사이가 두 단계이므로 수신하지 않습니다.","c":7},{"n":80,"q":"MQTT 구독 패턴 inu/#은 inu/bldg7/301/temp처럼 inu 아래의 모든 단계 토픽을 수신한다.","a":1,"e":"#은 그 아래 모든 단계(부모 단계 자신 포함)에 대응하며, 토픽의 맨 끝에만 사용할 수 있습니다.","c":7},{"n":81,"q":"MQTT 와일드카드 +와 #은 구독뿐 아니라 PUBLISH 토픽에도 사용할 수 있다.","a":0,"e":"와일드카드는 구독(SUBSCRIBE) 전용입니다. inu/+/temp 같은 토픽으로는 발행할 수 없습니다.","c":7},{"n":82,"q":"MQTT QoS 1은 최소 1회 전달을 보장하지만, 수신자가 같은 메시지를 중복으로 받을 수 있다.","a":1,"e":"PUBACK을 받지 못하면 DUP=1로 재전송하므로 중복이 생길 수 있습니다. 대부분 QoS 1 + 수신 측 중복 제거(멱등 처리)로 운영하며, QoS 2가 항상 최선은 아닙니다.","c":7},{"n":83,"q":"Retained message는 토픽별 마지막 메시지 1개를 브로커가 저장해 두었다가, 새 구독자에게 구독 즉시 전달한다.","a":1,"e":"대시보드를 켜자마자 '현재 값'을 보여 줄 때 씁니다. 오래된 값일 수 있으므로 payload에 timestamp를 넣는 것이 좋고, 빈 payload를 retain으로 발행하면 지워집니다.","c":7},{"n":84,"q":"Last Will(LWT)은 클라이언트가 Keep Alive 초과 등으로 비정상 종료될 때 브로커가 대신 발행하며, 정상 DISCONNECT 시에는 발행되지 않는다.","a":1,"e":"CONNECT 때 등록해 두면 비정상 종료 시 브로커가 'offline' 같은 메시지를 대신 발행합니다. Keep Alive 30초라면 약 1.5배인 45초 안에 감지됩니다.","c":7},{"n":85,"q":"MQTT에서 같은 Client ID로 두 클라이언트가 접속하면, 먼저 접속한 쪽의 연결이 끊긴다.","a":1,"e":"Client ID는 브로커 안에서 유일해야 합니다. 두 기기가 같은 ID를 쓰면 서로를 끊으며 계속 끊겼다 붙는 장애가 생깁니다.","c":7},{"n":86,"q":"주소창에 localhost:8000을 입력하면 어느 기기에서 입력하든 내 노트북의 서버를 가리킨다.","a":0,"e":"localhost는 '입력한 그 기기 자신'을 가리킵니다. 친구 휴대폰에서 입력하면 친구 휴대폰을 가리키므로, 다른 사람이 쓰게 하려면 인터넷에서 접속 가능한 주소와 서버가 필요합니다.","c":9},{"n":87,"q":"AWS에서 VPC는 하나의 리전에 속하고, 서브넷 하나는 하나의 AZ에 속한다.","a":1,"e":"VPC는 한 Region 안의 가상 네트워크이며, 그 안을 나눈 서브넷은 각각 하나의 Availability Zone에 배치됩니다.","c":9},{"n":88,"q":"Availability Zone(AZ)은 서울·도쿄처럼 서로 다른 지리적 지역을 의미한다.","a":0,"e":"서울처럼 클라우드가 운영되는 지리적 지역은 Region입니다. AZ는 한 리전 안에서 장애 영향을 줄이도록 분리한 데이터센터 구역입니다.","c":9},{"n":89,"q":"10.x.x.x, 172.16~31.x.x, 192.168.x.x는 사설 IP 범위로, 인터넷에서 직접 찾아올 수 없다.","a":1,"e":"사설 IP는 한 네트워크 안에서만 쓰는 주소(아파트 단지 안의 '101동 1203호')이고, 공인 IP는 인터넷 전체에서 유일한 주소(도로명 주소)입니다.","c":9},{"n":90,"q":"10.0.10.0/24는 10.0.0.0/16 범위 안에 포함되는 더 작은 주소 범위이며, 10.0.10.5는 이 /24 서브넷에 속한다.","a":1,"e":"/16은 앞 16비트(10.0) 고정, /24는 앞 24비트(10.0.10) 고정입니다. 10.0.10.5는 10.0.10으로 시작하므로 앱 서브넷에 속합니다.","c":9},{"n":91,"q":"라우팅 테이블에서 목적지가 여러 행에 해당하면 0.0.0.0/0처럼 더 넓은 범위의 경로가 우선한다.","a":0,"e":"더 구체적인(prefix가 긴) 경로가 우선합니다. DB 10.0.20.5는 10.0.0.0/16과 0.0.0.0/0에 모두 해당하지만 /16(local)이 우선합니다.","c":9},{"n":92,"q":"Public Subnet과 Private Subnet은 라우팅 테이블에 0.0.0.0/0 → IGW 경로가 있는지 여부로 구분된다.","a":1,"e":"이름표가 아니라 라우팅 테이블의 한 줄이 차이를 만듭니다. IGW 경로가 있으면 Public, NAT 또는 경로가 없으면 Private Subnet입니다.","c":9},{"n":93,"q":"NAT Gateway를 사용하면 외부 인터넷에서 Private Subnet의 API 서버로 새 연결을 시작할 수 있다.","a":0,"e":"NAT Gateway는 내부 서버가 밖으로 나가는(Outbound) 연결만 시작할 수 있게 하는 출구입니다. 응답은 돌아오지만 외부에서 새 연결을 시작할 수는 없습니다.","c":9},{"n":94,"q":"로드 밸런서를 사용하면 뒤의 서버를 늘리거나 교체해도 사용자는 같은 대표 주소로 계속 접속할 수 있다.","a":1,"e":"사용자는 로드 밸런서 주소 하나만 알면 되고, 로드 밸런서가 정상인 서버들에 요청을 나눠 보냅니다.","c":9},{"n":95,"q":"로드 밸런서는 상태 확인(health check)을 통과한 정상 서버로만 요청을 보낸다.","a":1,"e":"서버를 두 AZ에 나눠 두는 Multi-AZ 배치와 함께 쓰면 한 서버가 멈춰도 다른 서버가 요청을 받습니다. 단, DB와 외부 호출 경로의 장애 대비는 따로 설계해야 합니다.","c":9},{"n":96,"q":"Security Group은 Stateful이므로 허용된 인바운드 연결에 대한 응답 트래픽은 별도 규칙 없이 자동으로 허용된다.","a":1,"e":"Security Group은 리소스(네트워크 인터페이스)에 적용하는 가상 방화벽이며, 허용된 연결의 응답을 자동 허용합니다.","c":9},{"n":97,"q":"DB(PostgreSQL 5432) 보안 그룹은 관리 편의를 위해 인터넷 전체(0.0.0.0/0)에 열어 두는 것이 권장된다.","a":0,"e":"DB 포트 5432는 API 서버의 요청에만 허용해야 합니다. 예시 설계는 LB는 443(인터넷), API는 8000(LB에서만), DB는 5432(API에서만)입니다.","c":9},{"n":98,"q":"Network ACL은 서브넷 단위로 적용되며, 규칙 번호 순으로 허용·거부를 판단하고 양방향 규칙을 모두 확인해야 한다.","a":1,"e":"Security Group은 리소스 단위·Stateful인 반면, Network ACL은 서브넷 단위이며 응답 방향 규칙도 직접 확인해야 합니다.","c":9},{"n":99,"q":"AWS에서 /24 서브넷을 만들면 256개 IP 주소를 모두 서버에 할당할 수 있다.","a":0,"e":"/24는 2⁸ = 256개 주소이지만 AWS가 5개를 예약하므로 실제로 사용할 수 있는 주소는 251개입니다.","c":9},{"n":100,"q":"VPC Flow Logs에는 HTTP 요청 본문(Body)까지 기록되므로 요청 내용을 분석할 수 있다.","a":0,"e":"Flow Logs에는 IP, 포트, ACCEPT/REJECT 같은 흐름 정보만 기록되고 요청 본문은 담기지 않습니다. 차단 여부를 좁히는 데 사용합니다.","c":9}];
+
+const CH = {
+  5: { t: "5주차", s: "Web & REST API · CORS" },
+  6: { t: "6주차", s: "TLS · 인증 · 웹 보안" },
+  7: { t: "7주차", s: "실시간 통신 · IoT · MQTT" },
+  9: { t: "9주차", s: "클라우드 네트워킹 · VPC" },
+};
+const $ = id => R.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const KEY = "netox.v1";
+const DEF = { ch: [5, 6, 7, 9], count: 20, order: "rand", again: true, sound: true, view: "auto", wrong: [], hist: {} };
+let S;
+try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = Object.assign({}, DEF); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const BY = Object.fromEntries(OX.map(x => [x.n, x]));
+S.wrong = S.wrong.filter(n => BY[n]);
+
+/* device mode: follows Net Voca's html.pc */
+function applyView() { const pc = document.documentElement.classList.contains("pc"); HOST.classList.toggle("pc", pc); return pc; }
+new MutationObserver(applyView).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+applyView();
+
+/* sound */
+let AC;
+function tone(fs, dur = .12, type = "sine", gap = .09, vol = .12) {
+  if (!S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    fs.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * gap;
+      o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .02);
+    });
+  } catch (e) {}
+}
+const sndOK = () => tone([880, 1320], .14, "sine", .08);
+const sndNG = () => tone([220, 180], .16, "square", .1, .06);
+
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 1600); }
+function show(id) { R.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); }
+const fmt = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+/* HOME */
+const pool = () => OX.filter(x => S.ch.includes(x.c));
+function renderHome() {
+  $("chList").innerHTML = Object.entries(CH).map(([c, v]) => {
+    const items = OX.filter(x => x.c == c), solved = items.filter(x => S.hist[x.n] && S.hist[x.n][0] > 0).length;
+    const first = items[0].n, last = items[items.length - 1].n;
+    return `<button class="ch ${S.ch.includes(+c) ? "on" : ""}" data-c="${c}"><span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span class="tx"><b>${v.t} · ${v.s}</b><span>문제 ${first}–${last}</span></span><span class="n">${items.length}문제${solved ? `<em>맞힘 ${solved}</em>` : ""}</span></button>`;
+  }).join("");
+  R.querySelectorAll(".ch").forEach(b => b.onclick = () => {
+    const c = +b.dataset.c;
+    S.ch = S.ch.includes(c) ? S.ch.filter(x => x !== c) : S.ch.concat(c).sort();
+    save(); renderHome();
+  });
+  const p = pool();
+  $("stTotal").textContent = p.length;
+  $("selCnt").textContent = S.ch.length ? `${S.ch.length}개 주차` : "선택 안 함";
+  const wr = S.wrong.filter(n => S.ch.includes(BY[n].c));
+  $("stWrong").textContent = S.wrong.length;
+  let tot = 0, ok = 0; Object.values(S.hist).forEach(([o, t]) => { ok += o; tot += t; });
+  $("stRate").textContent = tot ? Math.round(ok / tot * 100) + "%" : "–";
+  R.querySelectorAll("#segCount button").forEach(b => b.classList.toggle("on", +b.dataset.v === S.count));
+  R.querySelectorAll("#segOrder button").forEach(b => b.classList.toggle("on", b.dataset.v === S.order));
+  $("swAgain").classList.toggle("on", S.again);
+  $("swSound").classList.toggle("on", S.sound);
+  applyView();
+  $("btnStart").disabled = !p.length;
+  $("btnWrong").disabled = !wr.length;
+  $("btnWrong").textContent = wr.length ? `오답 노트 복습 (${wr.length})` : "오답 노트 복습";
+}
+R.querySelectorAll("#segCount button").forEach(b => b.onclick = () => { S.count = +b.dataset.v; save(); renderHome(); });
+R.querySelectorAll("#segOrder button").forEach(b => b.onclick = () => { S.order = b.dataset.v; save(); renderHome(); });
+$("swAgain").onclick = () => { S.again = !S.again; save(); renderHome(); };
+$("swSound").onclick = () => { S.sound = !S.sound; save(); renderHome(); };
+$("btnReset").onclick = () => { if (confirmReset()) { S.wrong = []; S.hist = {}; save(); renderHome(); toast("기록을 지웠어요"); } };
+let resetArmed = 0;
+function confirmReset() { if (Date.now() - resetArmed < 2500) return true; resetArmed = Date.now(); toast("한 번 더 누르면 지워져요"); return false; }
+
+/* QUIZ */
+let Q = null, cur = null;
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function start(items) {
+  let list = items.slice();
+  if (S.order === "rand") shuffle(list); else list.sort((a, b) => a.n - b.n);
+  if (S.count && !Q_wrongMode) list = list.slice(0, S.count);
+  Q = { queue: list.map(it => ({ it })), pos: 0, res: [], wrongMode: Q_wrongMode };
+  Q_wrongMode = false;
+  show("quiz"); load();
+}
+let Q_wrongMode = false;
+$("btnStart").onclick = () => start(pool());
+$("btnWrong").onclick = () => { Q_wrongMode = true; start(S.wrong.map(n => BY[n]).filter(x => S.ch.includes(x.c))); };
+
+function load() {
+  const e = Q.queue[Q.pos];
+  cur = { it: e.it, again: !!e.again, done: false };
+  const it = cur.it, h = S.hist[it.n];
+  $("cnt").textContent = `${Math.min(Q.pos + 1, Q.queue.length)}/${Q.queue.length}`;
+  $("bar").style.width = (Q.pos / Q.queue.length * 100) + "%";
+  $("chips").innerHTML = `<span class="chip">${CH[it.c].t}</span>` +
+    (cur.again ? `<span class="chip again">다시 풀기</span>` : "") +
+    (h && h[1] ? `<span class="chip ${h[0] === h[1] ? "st" : ""}">이전 기록 ${h[0]}/${h[1]}</span>` : "");
+  $("qnum").textContent = `문제 ${it.n}`;
+  $("stmt").innerHTML = fmt(it.q);
+  $("fb").innerHTML = "";
+  const ox = $("ox"); ox.className = "ox";
+  ox.querySelectorAll("button").forEach(b => { b.classList.remove("pick", "ans"); b.querySelector(".mark")?.remove(); });
+  $("btnNext").hidden = true;
+  $("qbody").scrollTop = 0;
+}
+function answer(v) {
+  if (!cur || cur.done) return;
+  cur.done = true;
+  const it = cur.it, ok = v === it.a;
+  const ox = $("ox"); ox.classList.add("done");
+  const pick = ox.querySelector(`[data-v="${v}"]`), ans = ox.querySelector(`[data-v="${it.a}"]`);
+  pick.classList.add("pick");
+  if (!ok) { ans.classList.add("ans"); ans.insertAdjacentHTML("beforeend", `<span class="mark">정답</span>`); pick.classList.add("shake"); setTimeout(() => pick.classList.remove("shake"), 400); }
+  // record (first attempt only counts toward accuracy)
+  if (!cur.again) { const h = S.hist[it.n] || [0, 0]; h[1]++; if (ok) h[0]++; S.hist[it.n] = h; }
+  // a same-session retry doesn't clear the wrong note — only getting it right fresh does
+  if (ok && !cur.again) S.wrong = S.wrong.filter(n => n !== it.n);
+  else if (!S.wrong.includes(it.n)) S.wrong.push(it.n);
+  save();
+  if (!cur.again) Q.res.push({ it, ok, pick: v });
+  else { const r = Q.res.find(r => r.it === it); if (r) r.retryOk = ok; }
+  if (!ok && S.again && !cur.again) Q.queue.push({ it, again: true });
+  const word = it.a ? "O" : "X";
+  $("fb").innerHTML = `<div class="fb ${ok ? "ok" : "ng"}"><h3>${ok ? "정답이에요" : "틀렸어요"} <span class="pill">정답 ${word}</span>${!ok && S.again && !cur.again ? `<span class="pill" style="color:#C46A00">마지막에 다시 나와요</span>` : ""}</h3><p class="exp">${fmt(it.e)}</p></div>`;
+  ok ? sndOK() : sndNG();
+  $("btnNext").hidden = false;
+  $("btnNext").textContent = Q.pos + 1 >= Q.queue.length ? "결과 보기" : "다음 문제";
+  requestAnimationFrame(() => { const qb = $("qbody"); qb.scrollTo({ top: qb.scrollHeight, behavior: "smooth" }); });
+}
+function next() {
+  if (!cur || !cur.done) return;
+  Q.pos++;
+  if (Q.pos >= Q.queue.length) results(); else load();
+}
+$("ox").querySelectorAll("button").forEach(b => b.onclick = () => answer(+b.dataset.v));
+$("btnNext").onclick = next;
+$("btnQuit").onclick = () => { if (Q && Q.res.length) results(); else { show("home"); renderHome(); } };
+
+addEventListener("keydown", e => {
+  if (!HOST.classList.contains("on")) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!$("quiz").classList.contains("on")) {
+    if (e.key === "Enter" && $("home").classList.contains("on") && !$("btnStart").disabled) { e.preventDefault(); $("btnStart").click(); }
+    else if (e.key === "Enter" && $("result").classList.contains("on")) { e.preventDefault(); $("btnHome").click(); }
+    return;
+  }
+  const k = e.key.toLowerCase();
+  if (e.key === "Escape") { $("btnQuit").click(); return; }
+  if (!cur) return;
+  if (!cur.done) {
+    if (k === "o" || k === "1" || e.key === "ArrowLeft") { e.preventDefault(); answer(1); }
+    else if (k === "x" || k === "2" || e.key === "ArrowRight") { e.preventDefault(); answer(0); }
+  } else if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); next(); }
+});
+
+/* RESULT */
+function results() {
+  const n = Q.res.length, ok = Q.res.filter(r => r.ok).length, pct = n ? Math.round(ok / n * 100) : 0;
+  show("result");
+  $("resPct").textContent = pct + "%";
+  $("resSub").textContent = `${ok} / ${n}`;
+  $("resTitle").textContent = !n ? "아직 푼 문제가 없어요" : pct === 100 ? "전부 맞혔어요!" : pct >= 80 ? "거의 다 왔어요" : pct >= 60 ? "조금만 더!" : "해설을 다시 읽어 봐요";
+  $("resDesc").textContent = n ? `처음 고른 답 기준 정답률이에요.` : "";
+  const arc = $("ringArc"); arc.style.stroke = pct >= 80 ? "var(--g)" : pct >= 60 ? "#FF8A00" : "var(--r)";
+  arc.style.strokeDashoffset = 377; requestAnimationFrame(() => requestAnimationFrame(() => arc.style.strokeDashoffset = 377 * (1 - pct / 100)));
+  const wr = Q.res.filter(r => !r.ok);
+  $("resCnt").textContent = wr.length ? `${wr.length}개` : "";
+  $("resList").innerHTML = wr.length ? wr.map(r => `<div class="li"><div class="top"><span class="badge ${r.it.a ? "o" : "x"}">${r.it.a ? "O" : "X"}</span><div class="q"><small>문제 ${r.it.n} · ${CH[r.it.c].t}${r.retryOk ? " · 다시 풀어서 맞힘" : ""}</small>${fmt(r.it.q)}</div></div><p class="exp">${fmt(r.it.e)}</p></div>`).join("")
+    : `<div class="empty">${n ? "틀린 문제가 없어요 🎉" : ""}</div>`;
+  $("btnRetry").disabled = !wr.length;
+  $("btnRetry").onclick = () => { Q_wrongMode = true; start(wr.map(r => r.it)); };
+  $("resScroll").scrollTop = 0;
+}
+$("btnHome").onclick = () => { show("home"); renderHome(); };
+R.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => { if (b.dataset.v !== "ox") window.NV.setMode(b.dataset.v); });
+window.OXApp = { open() { applyView(); show("home"); renderHome(); } };
+
+
+window.NV.startOX();
 })();
 </script>
 </body>
