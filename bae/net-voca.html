@@ -32,7 +32,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .home-scroll{flex:1;overflow-y:auto;padding:calc(var(--sat) + 20px) 20px 24px;-webkit-overflow-scrolling:touch}
 .brand{display:flex;align-items:center;gap:10px;margin:4px 0 4px}
 .logo{width:38px;height:38px;border-radius:12px;background:var(--g);display:grid;place-items:center;color:#fff;font-weight:900;font-size:17px;letter-spacing:-.5px;box-shadow:0 6px 14px rgba(15,191,131,.35)}
-.brand h1{margin:0;font-size:22px;font-weight:900;letter-spacing:-.6px}
+.brand h1{margin:0;font-size:22px;font-weight:900;letter-spacing:-.6px;flex:1}
+.ox-link{font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;background:#fff;padding:7px 11px;border-radius:10px}
 .tag{margin:6px 0 20px;color:var(--ink2);font-size:14.5px;line-height:1.5}
 .stat{display:flex;gap:10px;margin-bottom:18px}
 .stat>div{flex:1;background:var(--card);border-radius:16px;padding:14px 16px}
@@ -255,7 +256,7 @@ html.pc .swipe-tip{cursor:pointer}
   <!-- HOME -->
   <section id="home" class="screen on">
     <div class="home-scroll">
-      <div class="brand"><div class="logo">NV</div><h1>Net Voca</h1></div>
+      <div class="brand"><div class="logo">NV</div><h1>Net Voca</h1><a class="ox-link" href="https://pudding-notes.github.io/Netework/bae/net-ox.html">OX 100제 →</a></div>
       <p class="tag" id="tagline"></p>
       <div class="mode" id="modeSeg"><button data-v="term">용어<small>예문 빈칸 채우기</small></button><button data-v="abbr">약어<small>풀네임 쓰기</small></button></div>
       <div class="stat">
