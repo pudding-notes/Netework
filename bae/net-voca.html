@@ -248,6 +248,48 @@ html.pc .swipe-tip{cursor:pointer}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .combo{position:absolute;right:22px;top:calc(var(--sat) + 58px);font-weight:900;color:var(--g);font-size:14px;opacity:0;transition:.2s;pointer-events:none}
 .combo.on{opacity:1}
+.vb-open{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;text-align:left}
+.vb-open .ic{width:40px;height:40px;border-radius:12px;background:var(--g-bg);display:grid;place-items:center;font-size:20px;flex:none}
+.vb-open b{display:block;font-size:15px;font-weight:700}
+.vb-open span{font-size:12.5px;color:var(--mute)}
+.vb-open .ar{margin-left:auto;color:var(--mute);font-size:20px}
+#vocab{background:var(--bg)}
+.vb-top{background:#fff;padding:calc(var(--sat) + 10px) 16px 12px;display:grid;gap:10px;box-shadow:0 1px 0 var(--line)}
+.vb-head{display:flex;align-items:center;gap:8px}
+.vb-head h2{margin:0;font-size:18px;font-weight:900;flex:1;letter-spacing:-.4px}
+.vb-head h2 small{font-size:13px;color:var(--mute);font-weight:500;margin-left:6px}
+.vb-search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:0 12px}
+.vb-search input{flex:1;border:0;background:none;font:inherit;font-size:16px;padding:11px 0;outline:none;color:var(--ink);min-width:0}
+.vb-search input::-webkit-search-cancel-button{display:none}
+.vb-search button{color:var(--mute);font-size:16px;padding:4px}
+.vb-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.vb-chips::-webkit-scrollbar{display:none}
+.vb-chips button{flex:none;padding:7px 11px;border-radius:99px;font-size:13px;font-weight:700;background:var(--bg);color:var(--ink2);white-space:nowrap}
+.vb-chips button.on{background:var(--ink);color:#fff}
+.vb-chips .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+.vb-list{flex:1;overflow-y:auto;padding:12px 16px 16px;-webkit-overflow-scrolling:touch}
+.vb-wk{font-size:13px;font-weight:700;color:var(--mute);margin:14px 4px 8px}
+.vb-wk:first-child{margin-top:2px}
+.vb-it{background:#fff;border-radius:16px;padding:13px 15px;margin-bottom:8px;cursor:pointer}
+.vb-row{display:flex;align-items:baseline;gap:8px}
+.vb-acr{font-family:var(--mono);font-weight:700;font-size:18px;letter-spacing:-.3px;color:var(--ink)}
+.vb-st{font-size:11px;color:#E0B43C;letter-spacing:1px}
+.vb-wkc{margin-left:auto;font-size:11.5px;color:var(--mute);font-weight:500;white-space:nowrap}
+.vb-full{font-size:15px;margin-top:3px;color:var(--ink2);line-height:1.45}
+.vb-full .in{color:var(--g-ink);font-weight:900}
+.vb-ko{font-size:13.5px;color:var(--mute);margin-top:2px}
+.vb-it.hid .vb-full,.vb-it.hid .vb-ko{filter:blur(6px);user-select:none}
+.vb-more{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--ink2)}
+.vb-more .nt{margin-top:6px;color:#C46A00}
+.vb-more .vb-spk{display:inline-block;width:auto;height:auto;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--g-ink);background:var(--g-bg);padding:6px 10px;border-radius:9px}
+.vb-it.open .vb-more{display:block}
+.vb-empty{text-align:center;color:var(--mute);padding:40px 0;font-size:14px}
+.vb-foot{padding:10px 16px calc(var(--sab) + 12px);background:var(--bg)}
+html.pc .vb-top{padding:24px 32px 14px}
+html.pc .vb-chips{margin:0 -32px;padding:0 32px}
+html.pc .vb-list{padding:16px 32px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-content:start;align-items:start}
+html.pc .vb-wk,html.pc .vb-empty{grid-column:1/-1}
+html.pc .vb-foot{padding:12px 32px 18px}
 </style>
 </head>
 <body>
@@ -264,6 +306,7 @@ html.pc .swipe-tip{cursor:pointer}
         <div><b id="stWrong">0</b><span>오답 노트</span></div>
         <div><b id="stDone">0</b><span id="stDoneL">외운 용어</span></div>
       </div>
+      <button class="vb-open" id="btnVocab" hidden><span class="ic">📖</span><span><b>약어 단어장</b><span id="vbOpenSub">풀기 전에 풀네임을 먼저 훑어봐요</span></span><span class="ar">›</span></button>
       <div class="sec">
         <h2>주차 선택 <small id="selCnt"></small></h2>
         <div class="weeks" id="weekList"></div>
@@ -289,6 +332,21 @@ html.pc .swipe-tip{cursor:pointer}
   </section>
 
   <section id="oxScreen" class="screen"></section>
+
+  <!-- ABBR WORD LIST -->
+  <section id="vocab" class="screen">
+    <div class="vb-top">
+      <div class="vb-head">
+        <button class="icon-btn" id="vbBack" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2>약어 단어장<small id="vbCnt"></small></h2>
+        <div class="seg mini" id="vbSort"><button data-v="week">주차순</button><button data-v="abc">ABC</button></div>
+      </div>
+      <div class="vb-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="vbQ" type="search" placeholder="약어·풀네임·뜻 검색" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="vbClr" hidden aria-label="지우기">✕</button></div>
+      <div class="vb-chips" id="vbChips"></div>
+    </div>
+    <div class="vb-list" id="vbList"></div>
+    <div class="vb-foot"><button class="btn pri" id="vbQuiz">이 목록으로 퀴즈 풀기</button></div>
+  </section>
 
   <!-- QUIZ -->
   <section id="quiz" class="screen">
@@ -1431,6 +1489,8 @@ function renderHome(){
   $("tagline").innerHTML = S.mode === "abbr" ? "강의에 나온 <b>약어의 풀네임</b>을 영어로 직접 입력해서 외워요." : "강의 용어를 영어 예문 빈칸에 <b>영어로 직접 입력</b>해서 외워요.";
   $("stTotal").textContent = set.length;
   const unit = S.mode === "abbr" ? "약어" : "용어";
+  $("btnVocab").hidden = S.mode !== "abbr";
+  $("vbOpenSub").textContent = `풀기 전에 풀네임을 먼저 훑어봐요 · 선택한 주차 ${ABBR.filter(x => S.weeks.includes(x.w)).length}개`;
   $("stTotalL").textContent = "전체 " + unit; $("stDoneL").textContent = "외운 " + unit;
   $("stWrong").textContent = wrongIds.length;
   $("stDone").textContent = S.mastered.filter(inSet).length;
@@ -1472,6 +1532,85 @@ $("btnStart").onclick = () => {
   start(S.count ? pool.slice(0, S.count) : pool);
 };
 $("btnWrong").onclick = () => start(shuffle(S.wrong.map(id => BY_ID.get(id)).filter(x => !!x.abbr === (S.mode === "abbr"))));
+
+/* ── abbreviation word list ── */
+const VB = { wk: "sel", imp: 0, hide: false, sort: "week", q: "", open: null };
+const WK_ALL = Object.keys(WEEKS).map(Number);
+function vbItems(){
+  const q = VB.q.trim().toLowerCase().replace(/\s+/g, " ");
+  const wks = VB.wk === "sel" ? S.weeks : VB.wk === "all" ? WK_ALL : [VB.wk];
+  let L = ABBR.filter(x => wks.includes(x.w) && x.imp >= VB.imp);
+  if (q) L = L.filter(x => (x.acr + " " + x.a + " " + x.ko + " " + (x.alt || []).join(" ")).toLowerCase().includes(q));
+  if (VB.sort === "abc") {
+    // the same acronym in several weeks shows once (earliest week)
+    const seen = new Map(); L.forEach(x => { const k = x.acr + "|" + norm(x.a); if (!seen.has(k)) seen.set(k, x); });
+    L = [...seen.values()].sort((a, b) => a.acr.localeCompare(b.acr, "en", { sensitivity: "base" }) || a.w - b.w);
+  }
+  return L;
+}
+// highlight the letters of the full name that form the acronym:
+// best in-order match, preferring word starts (Transmission Control…) and camel-case capitals (WebSocket)
+function initials(full, acr){
+  const A = [...acr.toLowerCase()].filter(c => /[a-z0-9]/.test(c)), F = [...full], n = F.length, m = A.length;
+  const an = c => /[A-Za-z0-9]/.test(c);
+  const w = F.map((c, i) => !an(c) ? 0 : (i === 0 || !an(F[i - 1])) ? 10 : (/[A-Z0-9]/.test(c) && /[a-z]/.test(F[i - 1])) ? 6 : 1);
+  // best[i][j]: max score matching A[i..] within F[j..]  (-Inf = impossible)
+  const NEG = -1e9, best = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(NEG));
+  for (let j = 0; j <= n; j++) best[m][j] = 0;
+  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) {
+    let v = best[i][j + 1];
+    if (w[j] && F[j].toLowerCase() === A[i] && best[i + 1][j + 1] > NEG) v = Math.max(v, w[j] + best[i + 1][j + 1]);
+    best[i][j] = v;
+  }
+  if (!m || best[0][0] <= NEG) return esc(full);
+  const hit = new Set();
+  for (let i = 0, j = 0; i < m; j++) {
+    if (w[j] && F[j].toLowerCase() === A[i] && best[i + 1][j + 1] > NEG && w[j] + best[i + 1][j + 1] === best[i][j]) { hit.add(j); i++; }
+  }
+  return F.map((c, j) => hit.has(j) ? `<span class="in">${esc(c)}</span>` : esc(c)).join("");
+}
+function renderVocab(){
+  const chips = [["sel", "선택한 주차"], ["all", "전체"]].concat(WK_ALL.map(w => [w, w + "주차"]));
+  $("vbChips").innerHTML = chips.map(([v, l]) => `<button data-wk="${v}" class="${VB.wk === v ? "on" : ""}">${l}</button>`).join("") +
+    `<span class="sep"></span>` + [[0, "중요도 전체"], [3, "★★★만"], [2, "★★ 이상"]].map(([v, l]) => `<button data-imp="${v}" class="${VB.imp === v ? "on" : ""}">${l}</button>`).join("") +
+    `<span class="sep"></span><button data-hide="1" class="${VB.hide ? "on" : ""}">${VB.hide ? "풀네임 가림 ✓" : "풀네임 가리기"}</button>`;
+  $("vbChips").querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (b.dataset.wk) VB.wk = isNaN(+b.dataset.wk) ? b.dataset.wk : +b.dataset.wk;
+    else if (b.dataset.imp !== undefined) VB.imp = +b.dataset.imp;
+    else VB.hide = !VB.hide;
+    VB.open = null; renderVocab();
+  });
+  document.querySelectorAll("#vbSort button").forEach(b => b.classList.toggle("on", b.dataset.v === VB.sort));
+  $("vbClr").hidden = !VB.q;
+  const L = vbItems();
+  $("vbCnt").textContent = L.length + "개";
+  let html = "", lastW = null;
+  L.forEach(x => {
+    if (VB.sort === "week" && x.w !== lastW) { lastW = x.w; html += `<div class="vb-wk">${WEEKS[x.w].t} · ${WEEKS[x.w].s}</div>`; }
+    const op = VB.open === x.id;
+    html += `<div class="vb-it${VB.hide && !op ? " hid" : ""}${op ? " open" : ""}" data-id="${esc(x.id)}">` +
+      `<div class="vb-row"><span class="vb-acr">${esc(x.acr)}</span><span class="vb-st">${"★".repeat(x.imp)}</span>${VB.sort === "abc" ? `<span class="vb-wkc">${x.w}주차</span>` : ""}</div>` +
+      `<div class="vb-full">${initials(x.a, x.acr)}</div>` +
+      `<div class="vb-ko">${esc(x.ko.replace(/[\[\]]/g, ""))}</div>` +
+      `<div class="vb-more">${esc(x.d)}${x.n ? `<div class="nt">⚠ ${esc(x.n)}</div>` : ""}<div><button class="vb-spk" data-spk="1">🔊 발음 듣기</button></div></div></div>`;
+  });
+  $("vbList").innerHTML = html || `<div class="vb-empty">조건에 맞는 약어가 없어요</div>`;
+  $("vbQuiz").disabled = !L.length;
+  $("vbQuiz").textContent = L.length ? `이 목록으로 퀴즈 풀기 · ${S.count && S.count < L.length ? S.count + "문제" : L.length + "문제"}` : "이 목록으로 퀴즈 풀기";
+}
+$("vbList").onclick = e => {
+  const card = e.target.closest(".vb-it"); if (!card) return;
+  const it = BY_ID.get(card.dataset.id);
+  if (e.target.closest("[data-spk]")) { speak(fullEn(it)); return; }
+  VB.open = VB.open === it.id ? null : it.id;
+  document.querySelectorAll(".vb-it").forEach(c => { const o = c.dataset.id === VB.open; c.classList.toggle("open", o); c.classList.toggle("hid", VB.hide && !o); });
+};
+$("vbQ").oninput = e => { VB.q = e.target.value; VB.open = null; renderVocab(); };
+$("vbClr").onclick = () => { $("vbQ").value = VB.q = ""; renderVocab(); };
+document.querySelectorAll("#vbSort button").forEach(b => b.onclick = () => { VB.sort = b.dataset.v; renderVocab(); });
+$("btnVocab").onclick = () => { show("vocab"); renderVocab(); $("vbList").scrollTop = 0; };
+$("vbBack").onclick = () => { show("home"); renderHome(); };
+$("vbQuiz").onclick = () => { const L = shuffle(vbItems()); start(S.count ? L.slice(0, S.count) : L); };
 
 function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); }
