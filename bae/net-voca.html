@@ -3551,7 +3551,7 @@ function finish(kind){
   $("blanks").classList.add("pop");
   Q.hist.push({ it: cur.it, kind, clean, again: cur.again });
   setFoot(true);
-  showInfo(cur.it);
+  showInfo(cur.it, kind !== "ok"); // picture card only after a reveal, not after a correct answer
   progress();
   return clean;
 }
@@ -3611,12 +3611,12 @@ function memCard(it){
     `<p class="mc-tr">⚠ ${c.trap}</p></div>`;
 }
 
-function infoHTML(it, spkId){
-  return `<div class="term"><b>${it.abbr ? esc(it.acr) + " = " + esc(it.a) : esc(it.a)}</b><button class="spk" id="${spkId}" aria-label="예문 듣기">${SPK}</button></div>${it.abbr ? `<p style="font-weight:700;margin-bottom:6px">뜻: ${esc(koPlain(it.ko))}</p>` : ""}` + (cardOf(it) ? memCard(it) : `<p>${esc(it.d)}</p>` + (it.n ? `<div class="note"><h4>헷갈리기 쉬운 포인트</h4><p>${esc(it.n)}</p></div>` : ""));
+function infoHTML(it, spkId, withCard = true){
+  return `<div class="term"><b>${it.abbr ? esc(it.acr) + " = " + esc(it.a) : esc(it.a)}</b><button class="spk" id="${spkId}" aria-label="예문 듣기">${SPK}</button></div>${it.abbr ? `<p style="font-weight:700;margin-bottom:6px">뜻: ${esc(koPlain(it.ko))}</p>` : ""}` + (withCard && cardOf(it) ? memCard(it) : `<p>${esc(it.d)}</p>` + (it.n ? `<div class="note"><h4>헷갈리기 쉬운 포인트</h4><p>${esc(it.n)}</p></div>` : ""));
 }
-function showInfo(it){
+function showInfo(it, withCard = true){
   const el = $("info");
-  el.innerHTML = infoHTML(it, "spkBtn");
+  el.innerHTML = infoHTML(it, "spkBtn", withCard);
   el.className = "info on";
   $("spkBtn").onclick = e => { e.stopPropagation(); speak(fullEn(it)); };
   setTimeout(() => { const qb = $("qbody"); qb.scrollTo({ top: qb.scrollHeight, behavior: "smooth" }); }, 60);
@@ -3641,7 +3641,7 @@ function renderReview(dir){
   const h = Q.hist[RV], it = h.it;
   const res = h.kind === "rv" ? `<span class="chip r">정답 보기</span>` : h.clean ? `<span class="chip g">한 번에 정답</span>` : `<span class="chip o">다시 풀어서 정답</span>`;
   const b = $("rvBody");
-  b.innerHTML = `<div class="chips"><span class="chip">${WEEKS[it.w].t}</span>${impChip(it)}${res}</div><div class="qcard ${h.kind === "ok" ? "ok" : "rv"}">${filledHTML(it, h.kind)}<p class="ko">${it.abbr ? `<span class="qdesc">${esc(it.q)}</span>` : koHTML(it.ko)}</p></div><div class="info on">${infoHTML(it, "rvSpk")}</div>`;
+  b.innerHTML = `<div class="chips"><span class="chip">${WEEKS[it.w].t}</span>${impChip(it)}${res}</div><div class="qcard ${h.kind === "ok" ? "ok" : "rv"}">${filledHTML(it, h.kind)}<p class="ko">${it.abbr ? `<span class="qdesc">${esc(it.q)}</span>` : koHTML(it.ko)}</p></div><div class="info on">${infoHTML(it, "rvSpk", h.kind !== "ok")}</div>`;
   $("rvSpk").onclick = () => speak(fullEn(it));
   $("rvCnt").textContent = `이전 문제 ${RV + 1} / ${Q.hist.length}`;
   $("rvPrev").disabled = RV === 0;
