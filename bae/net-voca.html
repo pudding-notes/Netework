@@ -339,7 +339,7 @@ html.pc .vb-foot{padding:12px 32px 18px}
       <div class="vb-head">
         <button class="icon-btn" id="vbBack" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
         <h2>약어 단어장<small id="vbCnt"></small></h2>
-        <div class="seg mini" id="vbSort"><button data-v="week">주차순</button><button data-v="abc">ABC</button></div>
+        <div class="seg mini" id="vbSort"><button data-v="week">주차순</button><button data-v="imp">중요도</button><button data-v="abc">ABC</button></div>
       </div>
       <div class="vb-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="vbQ" type="search" placeholder="약어·풀네임·뜻 검색" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="vbClr" hidden aria-label="지우기">✕</button></div>
       <div class="vb-chips" id="vbChips"></div>
@@ -1541,10 +1541,11 @@ function vbItems(){
   const wks = VB.wk === "sel" ? S.weeks : VB.wk === "all" ? WK_ALL : [VB.wk];
   let L = ABBR.filter(x => wks.includes(x.w) && x.imp >= VB.imp);
   if (q) L = L.filter(x => (x.acr + " " + x.a + " " + x.ko + " " + (x.alt || []).join(" ")).toLowerCase().includes(q));
-  if (VB.sort === "abc") {
-    // the same acronym in several weeks shows once (earliest week)
-    const seen = new Map(); L.forEach(x => { const k = x.acr + "|" + norm(x.a); if (!seen.has(k)) seen.set(k, x); });
-    L = [...seen.values()].sort((a, b) => a.acr.localeCompare(b.acr, "en", { sensitivity: "base" }) || a.w - b.w);
+  if (VB.sort !== "week") {
+    // the same acronym in several weeks shows once (the most important one, then the earliest week)
+    const seen = new Map(); L.forEach(x => { const k = x.acr + "|" + norm(x.a), p = seen.get(k); if (!p || x.imp > p.imp) seen.set(k, x); });
+    const abc = (a, b) => a.acr.localeCompare(b.acr, "en", { sensitivity: "base" }) || a.w - b.w;
+    L = [...seen.values()].sort(VB.sort === "imp" ? (a, b) => b.imp - a.imp || abc(a, b) : abc);
   }
   return L;
 }
@@ -1585,11 +1586,13 @@ function renderVocab(){
   const L = vbItems();
   $("vbCnt").textContent = L.length + "개";
   let html = "", lastW = null;
+  const IMP_H = { 3: "★★★ 핵심", 2: "★★ 중요", 1: "★ 참고" };
   L.forEach(x => {
     if (VB.sort === "week" && x.w !== lastW) { lastW = x.w; html += `<div class="vb-wk">${WEEKS[x.w].t} · ${WEEKS[x.w].s}</div>`; }
+    if (VB.sort === "imp" && x.imp !== lastW) { lastW = x.imp; html += `<div class="vb-wk">${IMP_H[x.imp]} <span style="font-weight:500">· ${L.filter(y => y.imp === x.imp).length}개</span></div>`; }
     const op = VB.open === x.id;
     html += `<div class="vb-it${VB.hide && !op ? " hid" : ""}${op ? " open" : ""}" data-id="${esc(x.id)}">` +
-      `<div class="vb-row"><span class="vb-acr">${esc(x.acr)}</span><span class="vb-st">${"★".repeat(x.imp)}</span>${VB.sort === "abc" ? `<span class="vb-wkc">${x.w}주차</span>` : ""}</div>` +
+      `<div class="vb-row"><span class="vb-acr">${esc(x.acr)}</span><span class="vb-st">${"★".repeat(x.imp)}</span>${VB.sort !== "week" ? `<span class="vb-wkc">${x.w}주차</span>` : ""}</div>` +
       `<div class="vb-full">${initials(x.a, x.acr)}</div>` +
       `<div class="vb-ko">${esc(x.ko.replace(/[\[\]]/g, ""))}</div>` +
       `<div class="vb-more">${esc(x.d)}${x.n ? `<div class="nt">⚠ ${esc(x.n)}</div>` : ""}<div><button class="vb-spk" data-spk="1">🔊 발음 듣기</button></div></div></div>`;
