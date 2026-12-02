@@ -290,6 +290,65 @@ html.pc .vb-chips{margin:0 -32px;padding:0 32px}
 html.pc .vb-list{padding:16px 32px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-content:start;align-items:start}
 html.pc .vb-wk,html.pc .vb-empty{grid-column:1/-1}
 html.pc .vb-foot{padding:12px 32px 18px}
+.bs-open{display:flex;align-items:center;gap:12px;width:100%;background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;text-align:left}
+.bs-open .ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:20px;flex:none}
+.bs-open b{display:block;font-size:15px;font-weight:700}
+.bs-open span{font-size:12.5px;color:rgba(255,255,255,.7)}
+.bs-open .ar{margin-left:auto;color:rgba(255,255,255,.6);font-size:20px}
+#boss{background:var(--bg)}
+.bs-top{background:#fff;padding:calc(var(--sat) + 10px) 16px 12px;display:grid;gap:10px;box-shadow:0 1px 0 var(--line)}
+.bs-head{display:flex;align-items:center;gap:8px}
+.bs-head h2{margin:0;font-size:18px;font-weight:900;flex:1;letter-spacing:-.4px}
+.bs-head h2 small{font-size:13px;color:var(--mute);font-weight:700;margin-left:6px;font-family:var(--mono)}
+.bs-prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2);font-weight:700}
+.bs-prog .bar{flex:1;height:8px;background:var(--bg);border-radius:99px;overflow:hidden}
+.bs-prog .bar i{display:block;height:100%;width:0;background:var(--g);border-radius:99px;transition:width .4s}
+.bs-prog b{font-family:var(--mono);color:var(--ink)}
+.bs-tabs{display:flex;gap:6px}
+.bs-tabs button{padding:7px 11px;border-radius:99px;font-size:13px;font-weight:700;background:var(--bg);color:var(--ink2)}
+.bs-tabs button.on{background:var(--ink);color:#fff}
+.bs-tabs .sp{flex:1}
+.bs-tabs .rs{background:none;color:var(--mute);font-weight:500}
+.bs-list{flex:1;overflow-y:auto;padding:12px 16px 20px;-webkit-overflow-scrolling:touch}
+.bs-wk{font-size:13px;font-weight:700;color:var(--mute);margin:14px 4px 8px}
+.bs-wk:first-child{margin-top:2px}
+.bs-it{background:#fff;border-radius:14px;padding:10px 10px 10px 14px;margin-bottom:8px;border:1.5px solid transparent;transition:border-color .2s,background .2s}
+.bs-row{display:flex;align-items:center;gap:10px}
+.bs-acr{font-family:var(--mono);font-weight:700;font-size:16px;min-width:74px;max-width:110px;overflow-wrap:anywhere;line-height:1.2}
+.bs-in{flex:1;min-width:0;border:0;background:var(--bg);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);outline:none}
+.bs-in:focus{box-shadow:0 0 0 2px var(--g) inset;background:#fff}
+.bs-hb{flex:none;height:40px;min-width:46px;border-radius:10px;background:#FFF4D6;color:#B7791F;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 8px}
+.bs-hb:disabled{background:var(--bg);color:#C9CED4;cursor:default}
+.bs-sub{font-size:12.5px;margin:6px 0 0 84px;color:var(--mute);line-height:1.5;overflow-wrap:anywhere}
+.bs-sub:empty{display:none}
+.bs-sub .hn{font-family:var(--mono);color:#B7791F;letter-spacing:.3px}
+.bs-sub .my{color:var(--r);text-decoration:line-through}
+.bs-it.ok{background:var(--g-bg)}
+.bs-ans{flex:1;min-width:0;color:var(--g-ink);font-weight:700;font-size:15.5px;line-height:1.4;padding:8px 0;overflow-wrap:anywhere}
+.bs-it.ok .bs-hb{display:none}
+.bs-it.ng{border-color:#FFB4BA}
+.bs-it.ng .bs-in::placeholder{color:#F28B93}
+.bs-it .ck{display:none;color:var(--g);font-weight:900;flex:none;width:24px;text-align:center}
+.bs-it.ok .ck{display:block}
+.bs-foot{padding:10px 16px calc(var(--sab) + 12px);background:var(--bg);display:flex;gap:8px;align-items:center}
+.bs-foot .btn{flex:1}
+.bs-foot .meta{font-size:12px;color:var(--mute);text-align:center;line-height:1.4;min-width:64px}
+.bs-done{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
+.bs-done.on{display:flex}
+.bs-done .in{flex:1;overflow-y:auto;padding:calc(var(--sat) + 40px) 20px 20px;text-align:center}
+.bs-done .crown{font-size:64px;line-height:1}
+.bs-done h2{margin:12px 0 6px;font-size:24px;font-weight:900}
+.bs-done p{margin:0 0 20px;color:var(--ink2);font-size:14.5px}
+.bs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.bs-grid div{background:#fff;border-radius:14px;padding:14px}
+.bs-grid b{display:block;font-size:22px;font-weight:900}
+.bs-grid span{font-size:12.5px;color:var(--mute)}
+.bs-rounds{background:#fff;border-radius:14px;padding:14px;margin-top:8px;text-align:left;font-size:13.5px;color:var(--ink2);line-height:1.8}
+html.pc .bs-top{padding:24px 32px 14px}
+html.pc .bs-list{padding:16px 32px}
+html.pc .bs-foot{padding:12px 32px 18px}
+html.pc .bs-acr{min-width:96px;max-width:140px}
+html.pc .bs-sub{margin-left:106px}
 </style>
 </head>
 <body>
@@ -306,6 +365,7 @@ html.pc .vb-foot{padding:12px 32px 18px}
         <div><b id="stWrong">0</b><span>오답 노트</span></div>
         <div><b id="stDone">0</b><span id="stDoneL">외운 용어</span></div>
       </div>
+      <button class="bs-open" id="btnBoss" hidden><span class="ic">👑</span><span><b>끝판왕 테스트</b><span id="bsOpenSub"></span></span><span class="ar">›</span></button>
       <button class="vb-open" id="btnVocab" hidden><span class="ic">📖</span><span><b>약어 단어장</b><span id="vbOpenSub">풀기 전에 풀네임을 먼저 훑어봐요</span></span><span class="ar">›</span></button>
       <div class="sec">
         <h2>주차 선택 <small id="selCnt"></small></h2>
@@ -332,6 +392,30 @@ html.pc .vb-foot{padding:12px 32px 18px}
   </section>
 
   <section id="oxScreen" class="screen"></section>
+
+  <!-- BOSS TEST -->
+  <section id="boss" class="screen">
+    <div class="bs-top">
+      <div class="bs-head">
+        <button class="icon-btn" id="bsBack" aria-label="나가기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2>👑 끝판왕 테스트<small id="bsRound"></small></h2>
+      </div>
+      <div class="bs-prog"><div class="bar"><i id="bsBar"></i></div><span><b id="bsOk">0</b> / <span id="bsN">0</span></span></div>
+      <div class="bs-tabs"><button data-f="all">전체</button><button data-f="left">남은 것만</button><span class="sp"></span><button class="rs" id="bsReset">처음부터 다시</button></div>
+    </div>
+    <div class="bs-list" id="bsList"></div>
+    <div class="bs-foot"><div class="meta" id="bsMeta"></div><button class="btn pri" id="bsGrade">채점하기</button></div>
+    <div class="bs-done" id="bsDone">
+      <div class="in">
+        <div class="crown">👑</div>
+        <h2>끝판왕 클리어!</h2>
+        <p id="bsDoneSub"></p>
+        <div class="bs-grid" id="bsDoneGrid"></div>
+        <div class="bs-rounds" id="bsDoneRounds"></div>
+      </div>
+      <div class="bs-foot"><button class="btn sec2" id="bsDoneHome">처음으로</button><button class="btn pri" id="bsAgain">다시 도전</button></div>
+    </div>
+  </section>
 
   <!-- ABBR WORD LIST -->
   <section id="vocab" class="screen">
@@ -1441,6 +1525,8 @@ function fit(){
 }
 if (window.visualViewport) { visualViewport.addEventListener("resize", fit); visualViewport.addEventListener("scroll", fit); }
 window.addEventListener("resize", fit); fit();
+// #app is overflow:hidden; focusing an input can still scroll it (iOS / scrollIntoView) — pin it
+{ const app = document.getElementById("app"); app.addEventListener("scroll", () => { if (app.scrollTop || app.scrollLeft) { app.scrollTop = 0; app.scrollLeft = 0; } }); }
 
 /* ── sound / speech / haptics ── */
 let ac = null;
@@ -1490,6 +1576,14 @@ function renderHome(){
   $("stTotal").textContent = set.length;
   const unit = S.mode === "abbr" ? "약어" : "용어";
   $("btnVocab").hidden = S.mode !== "abbr";
+  $("btnBoss").hidden = S.mode !== "abbr";
+  {
+    const nSel = ABBR.filter(x => S.weeks.includes(x.w)).length, B = S.boss, best = (S.bossBest || {})[bossKey(S.weeks)];
+    $("bsOpenSub").textContent = B && bossKey(B.wk) === bossKey(S.weeks)
+      ? `이어하기 · ${B.round}라운드 · ${B.ids.filter(id => B.ok[id]).length}/${B.ids.length} 맞힘`
+      : `선택한 주차 약어 ${nSel}개를 전부 쓰기` + (best ? ` · 최고 ${best.rounds}라운드` : "");
+    $("btnBoss").disabled = !nSel;
+  }
   $("vbOpenSub").textContent = `풀기 전에 풀네임을 먼저 훑어봐요 · 선택한 주차 ${ABBR.filter(x => S.weeks.includes(x.w)).length}개`;
   $("stTotalL").textContent = "전체 " + unit; $("stDoneL").textContent = "외운 " + unit;
   $("stWrong").textContent = wrongIds.length;
@@ -1614,6 +1708,146 @@ document.querySelectorAll("#vbSort button").forEach(b => b.onclick = () => { VB.
 $("btnVocab").onclick = () => { show("vocab"); renderVocab(); $("vbList").scrollTop = 0; };
 $("vbBack").onclick = () => { show("home"); renderHome(); };
 $("vbQuiz").onclick = () => { const L = shuffle(vbItems()); start(S.count ? L.slice(0, S.count) : L); };
+
+/* ── 끝판왕 테스트: write every abbreviation of the selected weeks, grade all, rewrite the misses ── */
+// S.boss = { wk, ids, ok:{id:round}, round, credit:{id:n}, lvl:{id:n}, inp:{id:str}, my:{id:str}, t0, rounds:[{r, got, left}] }
+let BF = "all";
+const bossKey = wk => wk.slice().sort((a, b) => a - b).join(",");
+const isRight = (it, v) => { const n = norm(v); return !!n && (n === norm(it.a) || (it.alt || []).some(a => norm(a) === n)); };
+function bossNew(){
+  const wk = S.weeks.slice().sort((a, b) => a - b);
+  const ids = [];
+  wk.forEach(w => shuffle(ABBR.filter(x => x.w === w)).forEach(x => ids.push(x.id)));
+  S.boss = { wk, ids, ok: {}, round: 1, credit: {}, lvl: {}, inp: {}, my: {}, t0: Date.now(), rounds: [] };
+  save();
+}
+function bossOpen(){
+  if (!S.boss || bossKey(S.boss.wk) !== bossKey(S.weeks)) bossNew();
+  S.boss.ids = S.boss.ids.filter(id => BY_ID.has(id));
+  BF = "all"; show("boss"); $("bsDone").classList.remove("on"); bossRender();
+  $("bsList").scrollTop = 0;
+}
+function hintText(it, lvl){
+  if (!lvl) return "";
+  const words = it.a.split(" ");
+  return words.map((w, i) => i < lvl - 1 ? w : [...w].map((c, j) => j === 0 || !isAN(c) ? c : "·").join("")).join(" ");
+}
+function bossRow(it){
+  const B = S.boss, ok = !!B.ok[it.id], ng = !ok && B.my[it.id] !== undefined;
+  const cr = B.credit[it.id] || 0, lv = B.lvl[it.id] || 0, maxLv = it.a.split(" ").length + 1;
+  const sub = (ng && B.my[it.id] ? `<span class="my">${esc(B.my[it.id])}</span>` : ng ? `<span class="my">(빈칸)</span>` : "") +
+    (lv && !ok ? `${ng ? "<br>" : ""}💡 <span class="hn">${esc(hintText(it, lv))}</span>` : "");
+  return `<div class="bs-it${ok ? " ok" : ng ? " ng" : ""}" data-id="${esc(it.id)}"><div class="bs-row">` +
+    `<span class="bs-acr">${esc(it.acr)}</span>` +
+    (ok ? `<span class="bs-ans">${esc(it.a)}</span>` : `<input class="bs-in" value="${esc(B.inp[it.id] || "")}" placeholder="${ng ? "다시 써 보세요" : "풀네임"}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="${esc(it.acr)} 풀네임">`) +
+    `<span class="ck">✓</span><button class="bs-hb" ${cr && lv < maxLv ? "" : "disabled"} aria-label="힌트">💡${cr}</button>` +
+    `</div><div class="bs-sub">${sub}</div></div>`;
+}
+function bossStats(){
+  const B = S.boss, n = B.ids.length, ok = B.ids.filter(id => B.ok[id]).length;
+  $("bsRound").textContent = `R${B.round}`;
+  $("bsOk").textContent = ok; $("bsN").textContent = n;
+  $("bsBar").style.width = (n ? ok / n * 100 : 0) + "%";
+  const left = n - ok, cr = B.ids.reduce((s, id) => s + (B.ok[id] ? 0 : (B.credit[id] || 0)), 0);
+  $("bsGrade").textContent = `${B.round}라운드 채점하기 · ${left}개`;
+  $("bsMeta").innerHTML = B.round > 1 ? `힌트<br><b>💡${cr}</b>` : `채점마다<br>힌트 +1`;
+  document.querySelectorAll(".bs-tabs [data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === BF));
+}
+function bossRender(){
+  const B = S.boss;
+  let html = "", lastW = null;
+  B.ids.forEach(id => {
+    const it = BY_ID.get(id);
+    if (BF === "left" && B.ok[id]) return;
+    if (it.w !== lastW) { lastW = it.w; html += `<div class="bs-wk">${WEEKS[it.w].t} · ${WEEKS[it.w].s}</div>`; }
+    html += bossRow(it);
+  });
+  $("bsList").innerHTML = html || `<div class="vb-empty">남은 약어가 없어요</div>`;
+  bossStats();
+}
+let bsSaveT;
+$("bsList").addEventListener("input", e => {
+  const row = e.target.closest(".bs-it"); if (!row || !e.target.classList.contains("bs-in")) return;
+  S.boss.inp[row.dataset.id] = e.target.value;
+  clearTimeout(bsSaveT); bsSaveT = setTimeout(save, 400);
+});
+$("bsList").addEventListener("keydown", e => {
+  if (!e.target.classList.contains("bs-in")) return;
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); bossGrade(); return; }
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const all = [...document.querySelectorAll("#bsList .bs-it:not(.ok) .bs-in")], i = all.indexOf(e.target);
+    if (all[i + 1]) { all[i + 1].focus({ preventScroll: true }); bsScrollTo(all[i + 1]); }
+    else e.target.blur();
+  }
+});
+$("bsList").addEventListener("click", e => {
+  const hb = e.target.closest(".bs-hb"); if (!hb) return;
+  const row = hb.closest(".bs-it"), id = row.dataset.id, it = BY_ID.get(id), B = S.boss;
+  if (!(B.credit[id] > 0)) return;
+  B.credit[id]--; B.lvl[id] = (B.lvl[id] || 0) + 1; B.hints = (B.hints || 0) + 1;
+  save(); sndHint();
+  const fresh = document.createElement("div"); fresh.innerHTML = bossRow(it);
+  row.replaceWith(fresh.firstChild);
+  bossStats();
+  const inp = document.querySelector(`.bs-it[data-id="${CSS.escape(id)}"] .bs-in`); inp && inp.focus({ preventScroll: true });
+});
+function bsScrollTo(el){
+  const L = $("bsList"), r = el.getBoundingClientRect(), lr = L.getBoundingClientRect();
+  if (r.top < lr.top + 8 || r.bottom > lr.bottom - 8) L.scrollTo({ top: L.scrollTop + (r.top - lr.top) - L.clientHeight / 3, behavior: "smooth" });
+}
+let bsEmptyArm = 0;
+function bossGrade(){
+  const B = S.boss;
+  // pick up anything typed but not yet in state
+  document.querySelectorAll("#bsList .bs-it:not(.ok)").forEach(r => { B.inp[r.dataset.id] = r.querySelector(".bs-in").value; });
+  // guard against grading a mostly-empty sheet by accident (it would burn a round)
+  const rem = B.ids.filter(id => !B.ok[id]), empty = rem.filter(id => !norm(B.inp[id] || "")).length;
+  if (empty > rem.length / 2 && Date.now() - bsEmptyArm > 3000) { bsEmptyArm = Date.now(); toast(`아직 빈칸이 ${empty}개예요 · 한 번 더 누르면 채점`); return; }
+  bsEmptyArm = 0;
+  let got = 0, miss = [];
+  B.ids.forEach(id => {
+    if (B.ok[id]) return;
+    const it = BY_ID.get(id), v = B.inp[id] || "";
+    if (isRight(it, v)) { B.ok[id] = B.round; got++; delete B.my[id]; }
+    else { B.my[id] = v.trim(); B.inp[id] = ""; B.credit[id] = (B.credit[id] || 0) + 1; miss.push(id); }
+  });
+  if (B.round === 1) miss.forEach(id => { if (!S.wrong.includes(id)) S.wrong.push(id); });
+  B.rounds.push({ r: B.round, got, left: miss.length });
+  document.activeElement && document.activeElement.blur();
+  if (!miss.length) { save(); return bossClear(); }
+  B.round++;
+  save();
+  bossRender();
+  got ? sndOk() : sndBad();
+  toast(`${got}개 정답 · ${miss.length}개 다시! 힌트 +1`);
+  const first = document.querySelector("#bsList .bs-it.ng");
+  if (first) bsScrollTo(first);
+}
+function bossClear(){
+  const B = S.boss, n = B.ids.length, secs = Math.round((Date.now() - B.t0) / 1000);
+  const r1 = B.ids.filter(id => B.ok[id] === 1).length;
+  const tm = secs >= 3600 ? `${Math.floor(secs / 3600)}시간 ${Math.floor(secs % 3600 / 60)}분` : `${Math.floor(secs / 60)}분 ${secs % 60}초`;
+  const key = bossKey(B.wk), best = (S.bossBest || {})[key];
+  const isBest = !best || B.round < best.rounds || (B.round === best.rounds && (B.hints || 0) < best.hints);
+  if (isBest) { S.bossBest = Object.assign({}, S.bossBest, { [key]: { rounds: B.round, hints: B.hints || 0, secs, d: Date.now() } }); }
+  $("bsDoneSub").textContent = `${B.wk.map(w => w + "주차").join("·")} 약어 ${n}개를 전부 썼어요${isBest && best ? " · 최고 기록!" : ""}`;
+  $("bsDoneGrid").innerHTML = `<div><b>${B.round}</b><span>라운드</span></div><div><b>${Math.round(r1 / n * 100)}%</b><span>1라운드 정답률 (${r1}/${n})</span></div><div><b>${B.hints || 0}</b><span>사용한 힌트</span></div><div><b>${tm}</b><span>걸린 시간</span></div>`;
+  $("bsDoneRounds").innerHTML = B.rounds.map(x => `R${x.r} · ${x.got}개 정답${x.left ? ` · ${x.left}개 남음` : " · 완료 👑"}`).join("<br>");
+  S.boss = null; save();
+  $("bsDone").classList.add("on"); sndOk();
+}
+document.querySelectorAll(".bs-tabs [data-f]").forEach(b => b.onclick = () => { BF = b.dataset.f; bossRender(); $("bsList").scrollTop = 0; });
+let bsResetArm = 0;
+$("bsReset").onclick = () => {
+  if (Date.now() - bsResetArm > 2500) { bsResetArm = Date.now(); toast("한 번 더 누르면 처음부터 다시 시작해요"); return; }
+  bossNew(); bossRender(); $("bsList").scrollTop = 0; toast("새로 섞어서 시작했어요");
+};
+$("bsGrade").onclick = bossGrade;
+$("bsBack").onclick = () => { save(); show("home"); renderHome(); };
+$("bsDoneHome").onclick = () => { show("home"); renderHome(); };
+$("bsAgain").onclick = () => { bossNew(); bossOpen(); };
+$("btnBoss").onclick = bossOpen;
 
 function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); }
