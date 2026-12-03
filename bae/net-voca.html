@@ -101,6 +101,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .bx .c{display:inline-block;width:1ch;text-align:center;position:relative}
 .bx .c.fx{color:var(--mute)}
 .bx.hid{min-width:6ch}
+.bx.hid .gap{display:inline-block;width:.9ch}
+.key.space{display:none}
+#kb.sp .key.space{display:grid;flex:2;width:auto;height:48px;margin:0 0 0 4px;font-size:15px;font-weight:500;color:var(--ink2)}
+#kb.sp .key.enter{flex:1.2}
 .bx.hid .t{white-space:pre}
 .bx.act{border-color:var(--g);background:#fff;box-shadow:0 0 0 3px rgba(15,191,131,.15)}
 .bx .c.cur{background:rgba(15,191,131,.16);border-radius:4px;height:26px}
@@ -3325,7 +3329,8 @@ function load(){
   if (reviewOn()) closeReview();
   try { speechSynthesis.cancel(); } catch (e) {}
   const q = Q.queue[Q.pos];
-  cur = { it: q.it, again: q.again, attempts: 0, hint: false, revealed: false, done: false, buf: [], lock: 0, marks: [] };
+  cur = { it: q.it, again: q.again, attempts: 0, hint: false, revealed: false, done: false, buf: [], lock: 0, marks: [], gaps: new Set() };
+  $("kb").classList.toggle("sp", !!S.hide);
   const it = cur.it;
   progress();
   $("chips").innerHTML = `<span class="chip">${WEEKS[it.w].t}</span>` + impChip(it) + (cur.again ? `<span class="chip o">다시 나온 문제</span>` : "") + (Q.hist.length ? `<button class="swipe-tip" id="tipPrev">‹ 이전 문제</button>` : "");
@@ -3354,7 +3359,12 @@ function drawBlanks(){
   const mk = i => (!cur.done && cur.marks[i]) ? " " + cur.marks[i] : "";
   let html = "";
   if (S.hide && !cur.done) {
-    html = `<span class="bx hid act">` + buf.map((c, i) => `<span class="c${mk(i)}">${esc(c)}</span>`).join("") + `<span class="c cur"></span></span>`;
+    // spaces are only for reading: typed by the user, plus after every word already locked green
+    const gaps = new Set([...cur.gaps].filter(i => i > 0 && i <= buf.length));
+    // inside the green part, show every word break (including hyphenated ones like Same-Origin)
+    { let k = 0; it.a.split(/[^A-Za-z0-9]+/).forEach(w => { k += w.length; if (w && k <= cur.lock && k < norm(it.a).length) gaps.add(k); }); }
+    const gap = i => gaps.has(i) ? `<span class="gap"></span>` : "";
+    html = `<span class="bx hid act">` + buf.map((c, i) => gap(i) + `<span class="c${mk(i)}">${esc(c)}</span>`).join("") + gap(buf.length) + `<span class="c cur"></span></span>`;
   } else {
     let k = 0, curSet = false;
     it.a.split(" ").forEach(tok => {
@@ -3422,14 +3432,20 @@ function typeKey(ch){
   const auto = v === tg || (cur.it.alt || []).some(x => { const n = norm(x); return n === v && !tg.startsWith(n); });
   if (auto) { cur.auto = true; setTimeout(() => { if (cur && !cur.done && cur.buf.join("") === v) correct(); }, 180); }
 }
+function typeSpace(){
+  if (!cur || cur.done || !S.hide || !cur.buf.length) return;
+  cur.gaps.add(cur.buf.length); drawBlanks();
+}
 function backspace(){
   if (!cur || cur.done) return;
+  if (S.hide && cur.gaps.has(cur.buf.length) && cur.buf.length > cur.lock) { cur.gaps.delete(cur.buf.length); drawBlanks(); return; }
   if (cur.buf.length <= cur.lock) { if (cur.lock) toast("맞힌 글자는 지워지지 않아요"); return; }
-  cur.buf.pop(); clearErr(); drawBlanks(); readyState();
+  cur.buf.pop(); cur.gaps.forEach(i => { if (i > cur.buf.length) cur.gaps.delete(i); });
+  clearErr(); drawBlanks(); readyState();
 }
 
 /* in-page keyboard */
-const KB_ROWS = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm⌫", "↵"];
+const KB_ROWS = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm⌫", "␣↵"];
 (function buildKB(){
   const kb = $("kb");
   KB_ROWS.forEach((row, ri) => {
@@ -3438,6 +3454,7 @@ const KB_ROWS = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm⌫", "↵"];
     [...row].forEach(ch => {
       const b = document.createElement("button"); b.type = "button";
       if (ch === "⌫") { b.className = "key wide"; b.setAttribute("aria-label", "지우기"); b.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>`; b.dataset.k = "BS"; }
+      else if (ch === "␣") { b.className = "key space"; b.textContent = "띄어쓰기"; b.dataset.k = "SP"; }
       else if (ch === "↵") { b.className = "key enter"; b.id = "kEnter"; b.textContent = "확인"; b.dataset.k = "EN"; }
       else { b.className = "key"; b.textContent = ch; b.dataset.k = ch; }
       r.appendChild(b);
@@ -3475,6 +3492,7 @@ const KB_ROWS = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm⌫", "↵"];
     // act immediately on touch-down; each finger is handled in the order it lands
     if (v === "BS") { backspace(); s.repT = setTimeout(() => { s.rep = setInterval(backspace, 70); }, 420); }
     else if (v === "EN") main();
+    else if (v === "SP") typeSpace();
     else typeKey(v);
   });
   function release(e){
@@ -3505,6 +3523,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter") { e.preventDefault(); main(); return; }
   if (cur.done) return;
   if (e.key === "Backspace") { e.preventDefault(); backspace(); return; }
+  if (e.key === " ") { e.preventDefault(); typeSpace(); return; }
   if (/^[a-z0-9]$/i.test(e.key)) { e.preventDefault(); typeKey(e.key); }
 });
 
