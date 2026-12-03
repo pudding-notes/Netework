@@ -400,6 +400,12 @@ html.pc .bs-sub{margin-left:106px}
         <div class="weeks" id="weekList"></div>
       </div>
       <div class="sec">
+        <h2>중요도 <small id="impCnt"></small></h2>
+        <div class="seg" id="segImp">
+          <button data-v="0">전체</button><button data-v="2">★★ 이상</button><button data-v="3">★★★ 핵심만</button>
+        </div>
+      </div>
+      <div class="sec">
         <h2>문제 수</h2>
         <div class="seg" id="segCount">
           <button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="0">전체</button>
@@ -3006,7 +3012,8 @@ function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("
 
 /* ── HOME ── */
 const WEEK_KEYS = Object.keys(WEEKS).map(Number);
-function poolFor(weeks){ return SET().filter(x => weeks.includes(x.w)); }
+const impMin = () => S.imp || 0;
+function poolFor(weeks){ return SET().filter(x => weeks.includes(x.w) && x.imp >= impMin()); }
 function renderHome(){
   const set = SET(), inSet = id => !!BY_ID.get(id).abbr === (S.mode === "abbr");
   const wrongIds = S.wrong.filter(inSet);
@@ -3029,7 +3036,7 @@ function renderHome(){
   $("stDone").textContent = S.mastered.filter(inSet).length;
   const wl = $("weekList"); wl.innerHTML = "";
   WEEK_KEYS.forEach(w => {
-    const n = SET().filter(x => x.w === w).length;
+    const n = SET().filter(x => x.w === w && x.imp >= impMin()).length;
     const b = document.createElement("button");
     b.className = "wk" + (S.weeks.includes(w) ? " on" : "");
     b.innerHTML = `<span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span class="tx"><b>${WEEKS[w].t}</b><span>${WEEKS[w].s}</span></span><span class="n">${n}개</span>`;
@@ -3039,6 +3046,12 @@ function renderHome(){
   const pool = poolFor(S.weeks).length;
   $("selCnt").textContent = `${pool}개 ${S.mode === "abbr" ? "약어" : "용어"}`;
   document.querySelectorAll("#segCount button").forEach(b => b.classList.toggle("on", Number(b.dataset.v) === S.count));
+  document.querySelectorAll("#segImp button").forEach(b => {
+    const v = Number(b.dataset.v);
+    b.classList.toggle("on", v === impMin());
+  });
+  { const all = SET().filter(x => S.weeks.includes(x.w)), c = v => all.filter(x => x.imp >= v).length;
+    $("impCnt").textContent = `전체 ${c(0)} · ★★ 이상 ${c(2)} · ★★★ ${c(3)}`; }
   $("swHide").classList.toggle("on", S.hide);
   $("swSound").classList.toggle("on", S.sound);
   document.querySelectorAll("#segView button").forEach(b => b.classList.toggle("on", b.dataset.v === S.view));
@@ -3056,6 +3069,7 @@ function setMode(v){
 }
 document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => setMode(b.dataset.v));
 document.querySelectorAll("#segCount button").forEach(b => b.onclick = () => { S.count = Number(b.dataset.v); save(); renderHome(); });
+document.querySelectorAll("#segImp button").forEach(b => b.onclick = () => { S.imp = Number(b.dataset.v); save(); renderHome(); });
 $("swHide").onclick = () => { S.hide = !S.hide; save(); renderHome(); };
 document.querySelectorAll("#segView button").forEach(b => b.onclick = () => { S.view = b.dataset.v; save(); renderHome(); });
 $("swSound").onclick = () => { S.sound = !S.sound; save(); renderHome(); if (S.sound) sndHint(); };
