@@ -617,12 +617,26 @@ function restore(data){
  const blankPositions=Object.fromEntries(Object.entries(data.blankPositions??{}).filter(
    ([id,position])=>Object.hasOwn(byId,id)&&Number.isSafeInteger(position)&&position>=0
  ));
+ if(data.splitHyphenBlanks!==true){
+   for(const term of terms){
+     const oldChoices=blankChoices(term,false);
+     const oldChoice=oldChoices[(blankPositions[term.id]??0)%oldChoices.length];
+     const newChoices=blankChoices(term);
+     const preserved=newChoices.findIndex(choice=>choice.start===oldChoice?.start&&choice.text===oldChoice?.text);
+     if(preserved>=0)blankPositions[term.id]=preserved;
+     else{
+       const firstPart=newChoices.findIndex(choice=>choice.start===oldChoice?.start);
+       blankPositions[term.id]=Math.max(0,firstPart);
+       delete data.drafts[stepKey({term,stage:1})];
+     }
+   }
+ }
  const examWeeks=Array.isArray(data.examWeeks)?chapterWeeks.filter(week=>data.examWeeks.includes(week)):[...chapterWeeks];
  const comparisonFavorites=Array.isArray(data.comparisonFavorites)
    ?[...new Set(data.comparisonFavorites)].filter(id=>comparisonGroups.some(group=>group.id===id))
    :[];
  const choice=restoreChoice(data.choice);
- return {...empty(),...saved,learnStages,learnOrder:[...new Set([...order,...basicOrder])],comparisonFavorites,blankPositions,choice,examWeeks,ox:restoreOx(data.ox)};
+ return {...empty(),...saved,learnStages,learnOrder:[...new Set([...order,...basicOrder])],comparisonFavorites,blankPositions,splitHyphenBlanks:true,choice,examWeeks,ox:restoreOx(data.ox)};
 }
 function restoreChoice(saved){
  const wrong=Object.fromEntries(Object.entries(saved?.wrong??{}).filter(
@@ -656,6 +670,7 @@ try{
 }catch{storage=false;}
 function save(){
  state.stepId=stepKey(deck[state.cursor]);
+ state.splitHyphenBlanks=true;
  try{localStorage.setItem(storageKey,JSON.stringify(state));storage=true;}
  catch{storage=false;}
 }
@@ -1217,12 +1232,16 @@ function heading(card,term,stage){
    el('p',stage,'stage'),el('h1',term.id,'big'));
 }
 
-function blankChoices(term){
+function blankChoices(term,splitHyphens=true){
  const original={text:term.blank,start:term.full.lastIndexOf(term.blank)};
- const words=[...term.full.matchAll(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu)]
+ const wordPattern=splitHyphens?/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu:
+   /[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu;
+ const words=[...term.full.matchAll(wordPattern)]
    .map(word=>({text:word[0],start:word.index}));
- if(original.start<0)return words;
- return [original,...words.filter(word=>word.start!==original.start||word.text!==original.text)];
+ const preferred=splitHyphens?words.find(word=>word.start===original.start):
+   original.start>=0?original:null;
+ if(!preferred)return words;
+ return [preferred,...words.filter(word=>word.start!==preferred.start||word.text!==preferred.text)];
 }
 function blankIndex(term,choices){
  return (state.blankPositions[term.id]??0)%choices.length;
@@ -1318,6 +1337,7 @@ function question(card,term,stage,testing=false){
      if(counted){
        const r=stats(term);
        const first=firstSubmit(result.correct,r);
+       if(r.wrong>0)r.reviewCleared=result.correct;
        if(result.correct)r.done=true;
        const verdict=result.correct?'맞았어!':'틀렸어';
        if(first)flash(`${verdict} · ${term.id} 첫 제출 · 정답 ${r.right??0}회 / 오답 ${r.wrong??0}회`);
@@ -1472,7 +1492,9 @@ function choicePractice(){
  }
  header.append(radioGroup('풀 문제','choice-scope',[['all','전체'],['wrong','틀린 약어만']],
    choice.onlyWrong?'wrong':'all',id=>{choice.onlyWrong=id==='wrong';clearChoiceRound();}));
- const ids=scopedChoiceTerms();
+ // Keep solved questions in this round for back navigation after clearing their review entries.
+ const ids=scoped.filter(id=>!choice.onlyWrong||Object.hasOwn(choice.wrong,id)||
+   (choice.round?.id===id?choice.round:choice.history[id])?.selected===byId[id].full);
  if(!ids.length){
    header.append(el('p',scoped.length?'선택한 챕터에 복습할 4지선다 오답이 없어.':'연습할 챕터를 체크해 줘.','dim'));
    return;
@@ -1482,8 +1504,10 @@ function choicePractice(){
  if(round.done){
    previous=()=>openChoiceQuestion(round.id);
    const actions=el('div','','row');
-   actions.append(button('↑ 마지막 문제 보기',previous),button('처음부터 다시 풀기',()=>{
-     clearChoiceRound();openChoiceQuestion(ids[0]);
+   actions.append(button('↑ 마지막 문제 보기',previous));
+   const remaining=scopedChoiceTerms();
+   if(remaining.length)actions.append(button('처음부터 다시 풀기',()=>{
+     clearChoiceRound();openChoiceQuestion(remaining[0]);
    },'btn primary'));
    header.append(el('h2','한 바퀴 끝!','title'),actions);
    return;
@@ -1512,6 +1536,7 @@ function choicePractice(){
      if(round.selected!==null)return;
      round.selected=answer;
      if(answer!==term.full)choice.wrong[term.id]=answer;
+     else if(choice.onlyWrong)delete choice.wrong[term.id];
      document.getElementById('choice-errors').textContent=`오답 보기 (${scoped.filter(id=>Object.hasOwn(choice.wrong,id)).length})`;
      save();showAnswer();
    },'btn choice-option');
@@ -1651,6 +1676,16 @@ function comparisonPractice(panel,entries,fullName){
    submit.type='submit';
    submit.setAttribute('aria-label',comparisonLabel(item)+' 채점');
    controls.append(input,submit);
+   if(!fullName){
+     const reset=button('채점 지우기',()=>{
+       stopSpeech();
+       input.value='';
+       feedback.replaceChildren();
+       input.focus({preventScroll:true});
+     });
+     reset.setAttribute('aria-label',comparisonLabel(item)+' 채점 지우기');
+     controls.append(reset);
+   }
    feedback.setAttribute('aria-live','polite');
    field.append(label);
    if(!fullName&&(item.before||item.after)){
@@ -1732,7 +1767,8 @@ function indexEntry(term,wrong,week){
 }
 function indexView(){
  const card=el('section','','panel');
- const errorCount=basicOrder.filter(id=>state.records[id]?.wrong>0).length;
+ const pending=id=>state.records[id]?.wrong>0&&state.records[id].reviewCleared!==true;
+ const errorCount=basicOrder.filter(pending).length;
  const controls=el('div','','spread');
  const filter=button(`틀린 약어만 (${errorCount})`,()=>{
    onlyWrong=!onlyWrong;
@@ -1763,7 +1799,7 @@ function indexView(){
      const summary=attempts?`오답률 ${(rate*100).toFixed(1)}% · ${wrong}/${attempts}회`:'채점 기록 없음';
      header.append(el('span',summary,wrong?'book-error book-chapter-rate':'dim book-chapter-rate'));
    }
-   const visible=onlyWrong?entries.filter(entry=>entry.wrong>0).sort((a,b)=>b.wrong-a.wrong):entries;
+   const visible=onlyWrong?entries.filter(entry=>pending(entry.term.id)).sort((a,b)=>b.wrong-a.wrong):entries;
    chapter.append(header,...visible.map(({term,wrong})=>indexEntry(term,wrong,week)));
    if(!visible.length)chapter.append(el('p','기록된 오답이 없어.','dim'));
    card.append(chapter);
