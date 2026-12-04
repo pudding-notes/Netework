@@ -1,0 +1,2081 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>네트워크 트레이닝 · 약어와 OX</title>
+<style>
+:root{--ink:#282239;--muted:#675c77;--paper:#fff;--line:#e7e0ef;--purple:#5735ae;--light:#f0eaff;--lime:#e6fa9b}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ef;color:var(--ink);font:16px/1.55 system-ui,"Malgun Gothic",sans-serif}
+main{max-width:830px;margin:auto;padding:20px clamp(14px,4vw,32px) 90px}
+header,.row,.spread{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.spread{justify-content:space-between}header{margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900}
+.logo{display:grid;place-items:center;width:37px;height:37px;border-radius:13px;background:#302151;color:#fff}
+nav{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:15px;background:#fff}
+header nav{flex-wrap:wrap}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #8a67d5;outline-offset:3px}
+.tab,.filter{border:0;background:none;padding:7px 12px;border-radius:10px;font-weight:800;font-size:.87rem}
+.tab[aria-current],.filter[aria-pressed=true]{background:var(--light);color:#45288a}
+.hero,.panel{padding:clamp(20px,5vw,37px);border-radius:25px}
+.hero{position:relative;overflow:hidden;isolation:isolate;background:#302151;color:white;min-height:292px;display:flex;align-items:center}
+.hero-copy{z-index:1}
+.hero h1{font-size:clamp(2.25rem,7vw,4.05rem);margin:7px 0 13px}
+.hero p{color:#e8dff8}
+.art{position:absolute;right:1%;inset-block:0;width:42%;pointer-events:none}
+.ring{position:absolute;top:12%;left:7%;width:83%;aspect-ratio:1;border:1px dashed #a98ad4;border-radius:50%}
+.tile{position:absolute;display:grid;place-items:center;width:33%;aspect-ratio:1;border-radius:25%;font-weight:900;font-size:clamp(1.4rem,5vw,2.6rem);color:#302151;box-shadow:0 7px #1b123a88}
+.tile:first-of-type{left:13%;top:15%;background:#bf9deb;transform:rotate(-15deg)}
+.tile:nth-of-type(2){left:47%;top:36%;background:var(--lime);transform:rotate(14deg)}
+.tile:last-of-type{left:22%;top:59%;background:#ffc294;transform:rotate(-7deg)}
+.panel{background:var(--paper);border:1px solid var(--line)}
+.lesson{min-height:290px;touch-action:pan-y}
+h1,h2,p{margin:0}h1,h2{line-height:1.15;letter-spacing:-.04em}
+.big{font-size:clamp(2.5rem,9vw,4.65rem);margin-bottom:14px}.title{margin-bottom:9px}
+.dim,.keys,small{font-size:.85rem;color:var(--muted)}
+.keys{text-align:center;margin-top:10px}
+.scope{border:0;padding:0;margin:0 0 14px}
+.scope legend{font-size:.85rem;font-weight:850;margin-bottom:5px}
+.scope label{display:flex;align-items:center;gap:7px;margin:0;padding:5px 9px;border:1px solid var(--line);border-radius:9px;background:white;cursor:pointer}
+.scope input{accent-color:var(--purple)}
+.settings{margin:0 0 14px;padding:12px 15px}
+.settings summary{cursor:pointer;font-weight:850}
+.settings fieldset{margin:9px 0 0}
+.settings .scope label:has(input:checked){background:var(--light);border-color:#d6c4f6}
+.hero select{margin-left:7px;padding:5px;border-radius:8px;color:var(--ink);background:white}
+.hero .exam-scope label{color:var(--ink)}
+.hero .exam-scope label:has(input:checked){background:var(--light);border-color:#d6c4f6}
+.hero .exam-scope{margin:16px 0 0}
+.stage,.pill{display:inline-block;padding:4px 9px;border-radius:8px;background:var(--light);color:#4f3196;font-size:.8rem;font-weight:850}
+.stage{margin:9px 0 13px}
+.btn{min-height:43px;padding:7px 13px;border:1px solid var(--line);border-bottom-width:3px;border-radius:12px;background:white;font-weight:800}
+.btn.primary{background:var(--purple);border-color:#44238e;color:white}
+.btn.lime{background:var(--lime);border-color:#aebe50;color:#2f3131}
+.btn.ghost{background:#4b3678;border-color:#7c63ab;color:white}
+.space{margin-top:13px}.hero .space{margin-top:23px}
+progress{width:100%;height:8px;display:block;margin:6px 0 13px;accent-color:var(--purple)}
+label{display:block;margin-bottom:8px}
+input[type=text]{width:100%;padding:10px 12px;border:2px solid #dfd5ee;border-radius:11px;background:#fdfbff;color:var(--ink)}
+input[type=text].blank{width:min(100%,165px)}
+.note,.feedback:not(:empty){margin-top:12px;padding:10px 13px;border-radius:11px;background:#f2edff;overflow-wrap:anywhere}
+.answer-meaning{margin-top:5px;font-weight:800}
+.answer-definition{margin-top:3px}
+.answer-english{display:block}
+.abbreviation-letter{color:#5124a3;font-weight:800}
+.spoken-term{justify-content:space-between;gap:6px 12px}
+.spoken-term+.spoken-term{margin-top:6px}
+.listen{min-height:36px;padding:4px 9px;font-size:.84rem;color:#412a79}
+.listen[aria-pressed=true]{background:var(--light)}
+.good{color:#1d5a40;background:#e9f6ed!important}.bad{color:#8a342b;background:#ffede7!important}
+.book-row{display:grid;grid-template-columns:clamp(4.5rem,21%,6.5rem) minmax(0,1fr);width:100%;align-items:baseline;gap:10px;padding:9px 5px;border:0;border-bottom:1px solid var(--line);background:white;text-align:left;overflow-wrap:anywhere}
+.book-row:hover{background:#faf7ff}
+.book-row.has-error{grid-template-columns:clamp(4.5rem,21%,6.5rem) minmax(0,1fr) auto}
+.book-error{color:#8a342b;font-size:.8rem;white-space:nowrap}
+.book-full-names{display:grid;gap:3px;font-size:.94rem;line-height:1.4}
+.book-chapter{margin-top:18px}
+.book-chapter-header{padding:5px 0;border-bottom:1px solid var(--line)}
+.book-chapter-title{margin:0;font-size:1.02rem}
+.book-chapter-rate{font-variant-numeric:tabular-nums}
+.choice-options{display:grid;gap:8px;margin:12px 0}
+.choice-option{text-align:left;font-weight:600;overflow-wrap:anywhere}
+.choice-option[aria-disabled=true]{cursor:default}
+.choice-result{margin-top:12px}
+.choice-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin:10px 0}
+.choice-answer{padding:8px 10px;border-radius:9px;overflow-wrap:anywhere}
+.choice-answer small{display:block;color:inherit}
+.group{margin:17px 0 5px;font-size:1.12rem}.report{border-top:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}
+ul{margin:4px 0 0;padding-left:21px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;padding:9px 14px;border-radius:12px;background:#302151;color:white;box-shadow:0 5px 18px #30215144;pointer-events:none}
+#toast:empty{display:none}
+.ox-switch{margin-bottom:15px}
+.ox-card{width:100%;min-height:240px;display:grid;align-content:center;gap:10px;text-align:left;line-height:1.65;color:var(--ink);touch-action:pan-y}
+.ox-card strong,.ox-prompt{font-size:clamp(1.12rem,4vw,1.52rem);line-height:1.5;white-space:pre-wrap}
+.ox-card[data-flipped=true]{background:#f3edff;border-color:#d9c8f5}
+.ox-answer{font-size:2rem;font-weight:850}
+.ox-explain{white-space:pre-wrap;overflow-wrap:anywhere}
+.ox-options .btn{min-width:72px;font-size:1.25rem}
+.ox-options [aria-pressed=true]{background:var(--purple);border-color:#44238e;color:white}
+.ox-results summary{cursor:pointer;font-weight:800;overflow-wrap:anywhere}
+.ox-settings .scope{margin-bottom:0}
+.ox-settings select{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:white}
+.ox-study-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px}
+.ox-study-controls .scope{margin:0}
+.ox-table-wrap{padding:0;overflow:auto}
+.ox-table{width:100%;min-width:600px;border-collapse:collapse;font-size:.9rem;line-height:1.55}
+.ox-table th,.ox-table td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.ox-table thead th{background:var(--light);color:var(--ink)}
+.ox-table tbody tr:nth-child(even){background:#faf7fc}
+.ox-table tbody tr:last-child>*{border-bottom:0}
+.ox-table .ox-table-no,.ox-table .ox-table-answer{text-align:center;white-space:nowrap}
+.ox-table .ox-table-question{width:39%}
+.compare-picker{margin:0 0 13px}
+.compare-picker select{font:inherit;min-width:0;max-width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}
+.compare-favorite[aria-pressed=true]{color:#5b3a09;background:#fff5db}
+.compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.compare-item{padding:13px;border:1px solid var(--line);border-radius:13px;overflow-wrap:anywhere}
+.compare-item .dim{margin:5px 0}
+.compare-item mark{background:var(--light);color:#45288a;border-radius:4px;padding:0 3px}
+.word-notes{margin:8px 0 0}
+.word-notes ul{display:flex;flex-wrap:wrap;gap:5px 10px;list-style:none;margin:4px 0 0;padding:0}
+.word-notes li{border:1px solid var(--line);border-radius:8px;padding:2px 7px;font-size:.85rem}
+.compare-question{display:grid;grid-template-columns:1fr;gap:6px;margin:13px 0}
+.compare-question input{max-width:340px}
+.compare-question label{margin-bottom:0}
+.compare-question .btn{min-height:38px}
+.compare-nav{margin-top:13px;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.compare-nav button:first-child{justify-self:start}
+.compare-nav button:last-child{justify-self:end}
+.ox-card-counts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;font-size:.95rem;font-variant-numeric:tabular-nums}
+.ox-card-counts .unknown{color:#8a342b}
+@media(max-width:520px){.art{opacity:.5;right:-4%;width:43%}.tab{padding-inline:8px}.hero h1{max-width:86%}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><span class="logo" aria-hidden="true">Aa</span>네트워크 트레이닝</div><nav id="tabs" aria-label="주 메뉴"></nav></header>
+<div id="view"></div><div id="toast" role="status"></div>
+</main>
+<script type="application/json" id="ox-questions">[{"id":1,"text":"REST는 HTTP처럼 표준 문서로 정의된 통신 프로토콜이다.","answer":"X","explanation":"거짓이 정답입니다. REST는 프로토콜이 아니라 Roy Fielding(2000)이 정리한 6가지 제약(Client-Server, Stateless, Cacheable, Uniform Interface, Layered System, Code on Demand) 기반의 아키텍처 설계 스타일입니다."},{"id":2,"text":"REST의 6가지 제약 중 Code on Demand는 유일한 선택(optional) 제약으로, 없어도 REST라고 할 수 있다.","answer":"O","explanation":"참이 정답입니다. Code on Demand는 서버가 JavaScript 같은 실행 코드를 내려보낼 수 있다는 선택 제약이며, 나머지 5개 제약과 달리 지키지 않아도 REST입니다."},{"id":3,"text":"Uniform Interface는 URI로 자원을 식별하고 표준 메서드로 조작하게 하는 REST의 핵심 제약이다.","answer":"O","explanation":"참이 정답입니다. Uniform Interface는 자원 식별, 표현을 통한 조작, 자기 서술적 메시지, HATEOAS로 구성되며, 모든 API가 같은 문법을 쓰게 하는 REST의 핵심입니다."},{"id":4,"text":"Richardson Maturity Model의 Level 2는 HTTP 메서드와 상태 코드를 의미대로 사용하는 단계로, 실무 표준이자 이번 수업의 목표선이다.","answer":"O","explanation":"참이 정답입니다. Level 0은 URI·POST 하나, Level 1은 자원별 URI, Level 2는 메서드+상태 코드의 의미대로 사용, Level 3는 HATEOAS입니다. 실무 REST API는 최소 Level 2를 넘어야 합니다."},{"id":5,"text":"모든 응답을 200 OK로 보내고 Body에 {\"success\": false}를 담는 방식은 권장되는 오류 처리 방식이다.","answer":"X","explanation":"거짓이 정답입니다. 이는 대표적인 안티패턴입니다. 캐시·모니터링·재시도 로직·DevTools는 모두 상태 코드를 기준으로 동작하므로, 실패는 404·409·422 등 알맞은 상태 코드로 알려야 합니다."},{"id":6,"text":"GET /getStudent?id=10 보다 GET /students/10이 권장되는 이유는 URI는 자원(명사)을, Method는 행위(동사)를 담당하기 때문이다.","answer":"O","explanation":"참이 정답입니다. URI에 동사를 넣지 않고, 복수형 컬렉션 + id로 자원을 식별하며 행위는 GET·POST·PATCH·DELETE 같은 메서드로 표현합니다."},{"id":7,"text":"3학년 학생만 조회할 때는 GET /students/grade/3처럼 경로(path)에 조건을 넣는 것이 권장된다.","answer":"X","explanation":"거짓이 정답입니다. 경로는 자원 '식별', 쿼리는 '조건'을 표현합니다. 필터는 GET /students?grade=3처럼 쿼리 파라미터로 쓰는 것이 권장됩니다."},{"id":8,"text":"비밀번호나 토큰은 HTTPS로 암호화되므로 URI의 쿼리 파라미터에 넣어도 안전하다.","answer":"X","explanation":"거짓이 정답입니다. 민감 정보를 URI·쿼리에 넣으면 서버 로그와 브라우저 기록에 그대로 남습니다. 비밀번호·토큰은 Body나 Authorization 헤더로 보내야 합니다."},{"id":9,"text":"같은 URI(/students/10)라도 Accept 헤더에 따라 JSON, CSV, HTML 등 서로 다른 표현(Representation)을 받을 수 있다.","answer":"O","explanation":"참이 정답입니다. Content Negotiation입니다. 클라이언트는 Accept로 원하는 형식을 말하고 서버는 Content-Type으로 실제 형식을 알려 줍니다. 지원하지 않으면 406 Not Acceptable입니다."},{"id":10,"text":"API 응답 표현(Representation)에는 DB 테이블의 모든 컬럼(password_hash 등 포함)을 그대로 담는 것이 좋다.","answer":"X","explanation":"거짓이 정답입니다. 표현은 DB 테이블과 같지 않습니다. 클라이언트가 알아야 할 것만 담는 계약이므로 password_hash, 내부 메모 같은 컬럼은 응답에 넣지 않습니다."},{"id":11,"text":"POST로 자원 생성에 성공하면 201 Created와 함께 Location 헤더로 새 자원의 URI를 알려 주는 것이 좋다.","answer":"O","explanation":"참이 정답입니다. 새 id는 서버가 정하므로 Location 헤더(그리고 보통 Body)로 새 자원 URI를 돌려주면 클라이언트가 바로 GET할 수 있습니다. 200만 쓰면 생성 여부가 흐려집니다."},{"id":12,"text":"DELETE /students/11을 여러 번 보내도 DB 상태는 똑같이 '없음'이므로 DELETE는 멱등(idempotent)하다.","answer":"O","explanation":"참이 정답입니다. 멱등은 여러 번 보내도 결과 상태가 같다는 뜻입니다. GET·PUT·DELETE는 멱등하므로 재시도가 안전합니다."},{"id":13,"text":"POST는 멱등하므로 네트워크 오류가 나면 자유롭게 재시도해도 중복 생성 위험이 없다.","answer":"X","explanation":"거짓이 정답입니다. POST는 멱등하지 않습니다. 재시도하면 같은 자원이 중복 생성될 수 있으므로 Idempotency-Key 같은 장치가 필요합니다."},{"id":14,"text":"PUT 요청 Body에서 빠진 필드는 기존 값이 그대로 유지된다.","answer":"X","explanation":"거짓이 정답입니다. PUT은 자원 전체를 교체하는 계약이므로 빠진 필드는 삭제(null)·기본값으로 간주됩니다. 보낸 필드만 바꾸고 나머지를 유지하는 것은 PATCH입니다."},{"id":15,"text":"GET /cancelEnrollment?id=5처럼 GET으로 상태를 바꾸면, 크롤러나 브라우저 프리페치가 의도치 않게 수강을 취소할 수 있다.","answer":"O","explanation":"참이 정답입니다. GET은 안전(safe)해야 하는 메서드입니다. 어떤 경우든 GET으로 상태를 변경하지 않고 PATCH·POST 등으로 표현해야 합니다."},{"id":16,"text":"FastAPI는 JSON 문법은 맞지만 값이 규칙을 위반한 요청(예: grade=7)에 대해 500 Internal Server Error를 반환한다.","answer":"X","explanation":"거짓이 정답입니다. Schema(Pydantic) 검증 실패는 422 Unprocessable Content입니다. 400은 JSON 자체가 깨진 경우, 500은 서버 측 예외로 클라이언트 잘못이 아닌 경우입니다."},{"id":17,"text":"FastAPI가 422를 반환했다면 handler 코드는 이미 실행된 뒤에 오류가 발생한 것이다.","answer":"X","explanation":"거짓이 정답입니다. 422는 Router 다음 Validation(Pydantic) 단계에서 반환됩니다. 즉 handler 코드는 실행조차 되지 않았습니다. 500이면 handler 이후 단계의 문제입니다."},{"id":18,"text":"response_model을 지정하면 DB 객체에 password_hash가 있어도 응답에서 자동으로 걸러진다.","answer":"O","explanation":"참이 정답입니다. response_model=StudentOut처럼 응답 Schema를 지정하면 출력도 검증·필터링됩니다. 입력 검증만큼 출력 필터링이 중요합니다."},{"id":19,"text":"Offset 방식 페이지네이션은 대용량 데이터에서도 깊은 페이지까지 일정한 속도를 보장한다.","answer":"X","explanation":"거짓이 정답입니다. Offset은 앞의 행을 세고 버리므로 뒤로 갈수록 느려지고 중간 삽입 시 중복·누락이 생깁니다. 대용량에서 일정한 속도는 Cursor(Keyset) 방식의 장점입니다."},{"id":20,"text":"응답에 새 필드를 추가하는 것은 하위 호환을 깨는 변경이므로 반드시 새 버전(/v2)이 필요하다.","answer":"X","explanation":"거짓이 정답입니다. 새 필드 추가·선택 요청 필드 추가·새 endpoint 추가는 호환 유지(Non-breaking) 변경입니다. 필드 이름 변경·삭제, 타입 변경, 선택→필수 변경이 Breaking입니다."},{"id":21,"text":"OpenAPI는 REST API 명세 표준의 이름이고, Swagger는 그 문서·테스트 UI 도구의 이름이다.","answer":"O","explanation":"참이 정답입니다. Swagger = 도구, OpenAPI = 명세 표준입니다. FastAPI는 /openapi.json, /docs(Swagger UI), /redoc을 자동으로 만들어 줍니다."},{"id":22,"text":"Stateless란 서버에 DB를 포함한 어떤 데이터도 저장하지 않는다는 뜻이다.","answer":"X","explanation":"거짓이 정답입니다. Stateless는 '대화 상태(session state)'를 서버 메모리에 두지 않는다는 뜻입니다. 자원 상태(DB)는 있어도 되며, 공유 상태는 DB·Redis에 둡니다."},{"id":23,"text":"Origin은 scheme + host + port로 구성되며, path와 query는 Origin에 포함되지 않는다.","answer":"O","explanation":"참이 정답입니다. Origin은 브라우저 보안 경계의 단위이며 scheme·host·port 세 요소가 모두 같아야 같은 Origin입니다."},{"id":24,"text":"http://localhost:5500과 http://127.0.0.1:5500은 같은 컴퓨터를 가리키므로 같은 Origin이다.","answer":"X","explanation":"거짓이 정답입니다. 브라우저는 host를 문자열로 비교하므로 localhost와 127.0.0.1은 다른 Origin입니다. 실습에서 가장 흔한 CORS 혼란의 원인입니다."},{"id":25,"text":"CORS는 브라우저의 규칙이므로 curl이나 Python requests로 보낸 요청은 CORS 때문에 차단되지 않는다.","answer":"O","explanation":"참이 정답입니다. CORS(SOP)는 브라우저 안의 사용자를 보호하는 장치입니다. curl·Postman·서버 간 호출에는 적용되지 않습니다. 그래서 'curl은 되는데 브라우저만 안 되면' 거의 CORS입니다."},{"id":26,"text":"Console에 CORS 오류가 떴다면 서버는 요청을 전혀 받지 못한 것이다.","answer":"X","explanation":"거짓이 정답입니다. Simple Request의 경우 서버는 요청을 받아 처리(DB 수정까지)하고 응답도 보냈지만, Access-Control-Allow-Origin이 없어 브라우저가 JS에 응답을 넘기지 않은 것일 수 있습니다."},{"id":27,"text":"Content-Type: application/json으로 POST하는 cross-origin fetch 요청은 Preflight(OPTIONS) 요청을 발생시킨다.","answer":"O","explanation":"참이 정답입니다. Simple Request의 Content-Type은 text/plain, application/x-www-form-urlencoded, multipart/form-data뿐입니다. application/json, PUT·PATCH·DELETE, Authorization 헤더는 Preflight를 발생시킵니다."},{"id":28,"text":"쿠키를 포함한 요청(credentials)에 대해 서버가 Access-Control-Allow-Origin: * 로 응답하면 브라우저가 거부한다.","answer":"O","explanation":"참이 정답입니다. '*' + credentials는 규격상 성립하지 않는 조합입니다. 로그인·개인정보가 있는 API는 허용 Origin을 명시적으로 열거해야 합니다."},{"id":29,"text":"Access-Control-Expose-Headers를 설정하지 않아도 JS는 cross-origin 응답의 Location 헤더를 항상 읽을 수 있다.","answer":"X","explanation":"거짓이 정답입니다. Expose-Headers를 빼먹으면 r.headers.get(\"Location\")이 null이 됩니다. 201 응답의 새 URI를 JS가 읽게 하려면 expose_headers=[\"Location\"]이 필요합니다."},{"id":30,"text":"TLS가 제공하는 세 가지 보안 목표는 기밀성(Confidentiality), 무결성(Integrity), 인증(Authentication)이다.","answer":"O","explanation":"참이 정답입니다. 기밀성은 대칭키 암호(AES-GCM 등), 무결성은 MAC/AEAD 인증 태그, 인증은 인증서 + 전자서명이 담당합니다."},{"id":31,"text":"TLS는 공개키 암호가 대칭키 암호보다 빠르기 때문에 실제 데이터 암호화에 공개키 암호를 사용한다.","answer":"X","explanation":"거짓이 정답입니다. 공개키 암호는 대칭키보다 수백~수천 배 느립니다. TLS는 공개키 기술로 키를 교환(ECDHE)하고, 실제 데이터는 빠른 대칭키(AES)로 암호화하는 하이브리드 방식을 씁니다."},{"id":32,"text":"Forward Secrecy 덕분에 나중에 서버 개인키가 유출되더라도 과거에 녹화된 TLS 대화는 풀 수 없다.","answer":"O","explanation":"참이 정답입니다. 세션 키는 연결마다 새로 만들어지고 연결 종료 시 폐기되므로, 서버 개인키가 나중에 유출돼도 과거 대화를 복호화할 수 없습니다."},{"id":33,"text":"해시는 단방향 함수이므로 해시값으로부터 원문을 되돌릴 수 없다.","answer":"O","explanation":"참이 정답입니다. 해시는 단방향·고정 길이·눈사태 효과·충돌 저항의 성질을 가집니다. 같은 입력은 항상 같은 출력을 내지만 출력으로 입력을 복원할 수는 없습니다."},{"id":34,"text":"전자서명은 데이터를 암호화해 다른 사람이 내용을 읽지 못하게 숨기는 기술이다.","answer":"X","explanation":"거짓이 정답입니다. 서명은 데이터를 숨기지 않습니다. 누구나 읽을 수 있지만 바꾸면 들킵니다(무결성 + 발급자 증명). 이것이 JWT가 암호화가 아닌 이유입니다."},{"id":35,"text":"HTTPS 인증서는 해당 사이트가 피싱 사이트가 아닌 '믿을 수 있는 착한 사이트'임을 보증한다.","answer":"X","explanation":"거짓이 정답입니다. 인증서는 '이 서버가 그 도메인의 주인'임만 보증합니다. 피싱 사이트도 자기 도메인의 인증서는 쉽게 받을 수 있습니다."},{"id":36,"text":"인증서 체인 검증에서 브라우저가 처음부터 신뢰하는 출발점은 OS·브라우저 Trust Store에 내장된 Root CA이다.","answer":"O","explanation":"참이 정답입니다. 브라우저는 Leaf → Intermediate → Root 순서로 서명을 검증하며, 신뢰의 출발점은 미리 설치된 Root CA(자기 서명)입니다."},{"id":37,"text":"HTTPS를 적용하면 XSS와 SQL Injection 공격도 함께 방어된다.","answer":"X","explanation":"거짓이 정답입니다. TLS는 '네트워크 구간'만 지킵니다. 브라우저 안의 XSS, 서버 로직의 IDOR, DB의 SQL Injection은 각각 출력 이스케이프·CSP, 소유권 검사, 파라미터 바인딩으로 따로 막아야 합니다."},{"id":38,"text":"HSTS(Strict-Transport-Security) 헤더는 브라우저가 해당 사이트에 HTTPS로만 접속하도록 강제해 SSL Strip 공격을 막는다.","answer":"O","explanation":"참이 정답입니다. 예: Strict-Transport-Security: max-age=31536000 → 1년간 HTTPS로만 접속하게 하여 http:// 첫 요청을 가로채는 공격을 방지합니다."},{"id":39,"text":"인증(Authentication)은 '무엇을 해도 되는가'를, 인가(Authorization)는 '당신은 누구인가'를 확인하는 것이다.","answer":"X","explanation":"거짓이 정답입니다. 반대입니다. 인증(AuthN)은 '누구인가', 인가(AuthZ)는 '무엇을 해도 되는가'입니다. 인증이 먼저 이루어져야 인가를 판단할 수 있습니다."},{"id":40,"text":"403 Forbidden은 보통 토큰 만료 때문이므로 다시 로그인하면 해결된다.","answer":"X","explanation":"거짓이 정답입니다. 토큰이 없거나 만료된 경우는 401 Unauthorized(인증 실패)입니다. 403은 신원은 확인됐지만 권한이 없는 인가 실패라 다시 로그인해도 해결되지 않습니다."},{"id":41,"text":"'비밀번호 + 보안 질문' 조합은 두 가지를 확인하므로 MFA(다중 요소 인증)에 해당한다.","answer":"X","explanation":"거짓이 정답입니다. MFA는 서로 다른 '종류'의 요소(지식·소유·생체)를 조합해야 합니다. 비밀번호와 보안 질문은 둘 다 지식 요소이므로 MFA가 아닙니다."},{"id":42,"text":"비밀번호를 SHA-256 한 번으로만 해시해 저장하면 같은 비밀번호는 같은 해시가 되고, GPU 대입 공격에 취약하다.","answer":"O","explanation":"참이 정답입니다. 단순 해시는 너무 빠르고 Salt가 없어 레인보우 테이블과 대량 대입에 취약합니다. Argon2id·bcrypt 같은 느린 해시 + Salt를 사용해야 합니다."},{"id":43,"text":"Salt는 비밀 값이므로 해시와 분리해 별도의 안전한 저장소에 보관해야 한다.","answer":"X","explanation":"거짓이 정답입니다. Salt는 비밀이 아니며 해시 문자열 안에 함께 저장됩니다($argon2id$…$salt$hash). 역할은 사람마다 해시를 다르게 만들어 미리 만든 레인보우 테이블을 무력화하는 것입니다."},{"id":44,"text":"Argon2id·bcrypt 같은 비밀번호 해시는 공격자의 대량 대입 비용을 높이기 위해 일부러 느리게 설계되었다.","answer":"O","explanation":"참이 정답입니다. 정상 로그인은 0.1초가 걸려도 불편하지 않지만, 10억 개를 대입하는 공격자에게는 0.1초 × 10억 = 약 3년이 됩니다."},{"id":45,"text":"로그인 실패 시 '아이디 없음'과 '비밀번호 틀림'을 구분해서 알려 주는 것이 보안상 바람직하다.","answer":"X","explanation":"거짓이 정답입니다. 둘을 구분하면 계정 존재 여부가 노출됩니다. 로그인 실패 메시지는 모호하게 하고 401로 응답하는 것이 원칙입니다."},{"id":46,"text":"Session 방식에서 쿠키에는 의미 없는 무작위 Session ID만 담기고, 사용자 정보는 서버의 세션 저장소에 있다.","answer":"O","explanation":"참이 정답입니다. 세탁소 번호표처럼 sid 자체에는 정보가 없고, 서버가 메모리·Redis·DB 저장소에서 sid로 사용자 정보를 조회합니다. 그래서 즉시 로그아웃이 쉽습니다."},{"id":47,"text":"HttpOnly 속성이 설정된 쿠키는 JavaScript의 document.cookie로 읽을 수 없다.","answer":"O","explanation":"참이 정답입니다. HttpOnly는 XSS로 세션 쿠키를 탈취하는 것을 막습니다. Secure는 HTTPS에서만 전송, SameSite는 CSRF 방어 속성입니다."},{"id":48,"text":"SameSite=None 쿠키는 Secure 속성 없이도 정상적으로 사용할 수 있다.","answer":"X","explanation":"거짓이 정답입니다. SameSite=None은 모든 요청에 쿠키를 보내므로 반드시 Secure와 함께 설정해야 합니다. Secure가 없으면 쿠키가 붙지 않는 장애가 생깁니다."},{"id":49,"text":"JWT의 Header와 Payload는 Base64URL로 인코딩만 되어 있어 누구나 디코딩해 내용을 읽을 수 있다.","answer":"O","explanation":"참이 정답입니다. JWT(JWS)는 서명만 할 뿐 암호화가 아닙니다. 그래서 Payload에 비밀번호·주민번호·성적 같은 민감 정보를 넣으면 안 됩니다."},{"id":50,"text":"JWT의 Payload에서 role을 student에서 professor로 바꾸면, 서명이 맞지 않아 서버 검증에서 거부된다.","answer":"O","explanation":"참이 정답입니다. 서명은 header.payload를 서버 키로 계산한 값이므로 내용이 바뀌면 서명이 불일치합니다. 읽을 수는 있지만 고칠 수는 없습니다(홀로그램 입장권 비유)."},{"id":51,"text":"JWT 방식은 Session 방식보다 만료 전에 특정 사용자를 즉시 로그아웃(강제 무효화)시키기 쉽다.","answer":"X","explanation":"거짓이 정답입니다. Session은 저장소에서 삭제하면 즉시 차단되지만, JWT는 서버가 기억하지 않으므로 만료 전에는 무효화가 어렵습니다(블랙리스트 필요). 대신 Scale-out에 유리합니다."},{"id":52,"text":"Access Token은 짧은 수명(예: 5~15분)으로, Refresh Token은 긴 수명으로 운영하는 것이 일반적이다.","answer":"O","explanation":"참이 정답입니다. Access Token은 모든 요청에 쓰이므로 짧게 해 탈취 피해를 줄이고, Refresh Token은 재발급 endpoint에서만 쓰며 HttpOnly 쿠키·DB 기록으로 깊이 보관합니다."},{"id":53,"text":"OAuth 2.0은 사용자의 비밀번호를 제3자 앱에 넘겨 주는 방식으로 권한을 위임한다.","answer":"X","explanation":"거짓이 정답입니다. OAuth 2.0에서 비밀번호는 Authorization Server(예: 구글 로그인 화면)에만 입력하고, 앱은 scope가 제한된 Access Token만 받습니다(발레파킹 키 비유)."},{"id":54,"text":"OAuth 2.0 자체는 인가(권한 위임) 프로토콜이며, '구글로 로그인'처럼 신원까지 받으려면 OpenID Connect(ID Token)를 얹는다.","answer":"O","explanation":"참이 정답입니다. OAuth는 권한 위임을 위한 표준이고, 인증(신원 확인)은 그 위에 OpenID Connect를 사용해 ID Token으로 처리합니다."},{"id":55,"text":"API Key만으로도 요청을 보낸 사용자가 누구인지 식별할 수 있다.","answer":"X","explanation":"거짓이 정답입니다. API Key는 '어떤 앱·프로젝트'를 식별하는 값이지 사용자를 나타내지 않습니다. 사용자별 데이터가 있다면 세션·토큰 같은 사용자 인증이 따로 필요합니다."},{"id":56,"text":"IDOR은 인증은 했지만 자원의 소유권 검사를 하지 않아, URL의 id만 바꾸면 남의 데이터에 접근할 수 있는 취약점이다.","answer":"O","explanation":"참이 정답입니다. 예: /students/2026001/grades → 2026002로 바꾸면 남의 성적이 보이는 경우입니다. 서버에서 path의 id와 토큰의 sub를 비교하고 실패 시 403(또는 404)으로 막습니다."},{"id":57,"text":"SQL Injection의 가장 근본적인 방어책은 따옴표 같은 위험 문자를 블랙리스트로 지우는 입력 필터링이다.","answer":"X","explanation":"거짓이 정답입니다. 블랙리스트 필터링은 언제나 우회됩니다. 핵심은 파라미터 바인딩(Prepared Statement)·ORM으로 데이터와 명령을 구조적으로 분리하는 것입니다."},{"id":58,"text":"HTTP 기본 모델에서 서버는 클라이언트의 요청을 받기 전에는 먼저 데이터를 보낼 수 없다.","answer":"O","explanation":"참이 정답입니다. HTTP는 Client-initiated 요청/응답 모델입니다. 게다가 클라이언트는 대부분 NAT·방화벽 뒤에 있어 서버가 먼저 연결할 수도 없으므로, 클라이언트가 연결을 열어 두는 방식이 필요합니다."},{"id":59,"text":"Polling 주기를 3초에서 1초로 줄이면 서버 요청 수는 줄어들고 평균 감지 지연도 줄어든다.","answer":"X","explanation":"거짓이 정답입니다. Polling 요청률은 '사용자 수 ÷ 주기'이므로 주기를 줄이면 요청 수는 3배로 늘어납니다(1만 명 기준 3,333 → 10,000 req/s). 지연과 비용을 동시에 줄일 수 없는 것이 Polling의 한계입니다."},{"id":60,"text":"Long Polling 서버는 대기 중인 요청이 오래 자원을 점유하므로 비동기(async)로 구현해야 한다.","answer":"O","explanation":"참이 정답입니다. 스레드 하나가 요청 하나를 30초씩 붙잡는 동기 서버라면 수백 명만 접속해도 스레드가 바닥납니다."},{"id":61,"text":"SSE(Server-Sent Events)는 하나의 연결로 클라이언트와 서버가 양방향 메시지를 주고받는 기술이다.","answer":"X","explanation":"거짓이 정답입니다. SSE는 서버 → 클라이언트 단방향 Push입니다. 클라이언트가 서버로 보낼 때는 별도 POST가 필요하며, 양방향(Full-duplex)은 WebSocket입니다."},{"id":62,"text":"SSE는 Content-Type: text/event-stream을 사용하는 HTTP 응답이며, 각 이벤트는 빈 줄로 끝난다.","answer":"O","explanation":"참이 정답입니다. SSE는 새 프로토콜이 아니라 끝나지 않는 HTTP 응답입니다. 이벤트 끝의 빈 줄(\\n\\n)을 빠뜨리면 브라우저 onmessage가 호출되지 않습니다."},{"id":63,"text":"SSE 연결이 끊겼다가 재연결될 때 브라우저는 Last-Event-ID 헤더를 자동으로 보내 이어받기를 할 수 있다.","answer":"O","explanation":"참이 정답입니다. 서버가 id: 필드로 이벤트 번호를 보내면, 재연결 시 브라우저가 Last-Event-ID를 보내 그 다음 이벤트부터 누락 없이 받을 수 있습니다."},{"id":64,"text":"SSE는 이미지 같은 바이너리 데이터를 별도 인코딩 없이 그대로 전송할 수 있다.","answer":"X","explanation":"거짓이 정답입니다. SSE는 UTF-8 텍스트만 전송할 수 있습니다. 텍스트 + 바이너리를 모두 보낼 수 있는 것은 WebSocket입니다."},{"id":65,"text":"브라우저 내장 EventSource API는 Authorization 헤더를 자유롭게 지정할 수 있어 Bearer 토큰 방식과 잘 맞는다.","answer":"X","explanation":"거짓이 정답입니다. EventSource에는 커스텀 헤더를 지정할 수 없습니다. 같은 사이트 HttpOnly 쿠키를 쓰거나 fetch 기반 스트림으로 읽어야 합니다."},{"id":66,"text":"LLM 답변 스트리밍은 SSE 형식을 많이 쓰지만, 질문을 POST Body로 보내야 하므로 EventSource 대신 fetch()로 스트림을 읽는 경우가 많다.","answer":"O","explanation":"참이 정답입니다. 질문 1번 → 답변 스트림 1번인 단방향 구조라 SSE면 충분합니다. 다만 'SSE 형식 ≠ EventSource API'로, 수신은 fetch() + ReadableStream을 씁니다."},{"id":67,"text":"WebSocket 핸드셰이크에 성공하면 서버는 200 OK로 응답한다.","answer":"X","explanation":"거짓이 정답입니다. WebSocket은 HTTP Upgrade 요청에 101 Switching Protocols로 응답하며, 그 이후 같은 TCP 연결은 더 이상 HTTP가 아닌 WebSocket Frame 통로가 됩니다."},{"id":68,"text":"Sec-WebSocket-Accept 값은 이후 WebSocket 메시지를 암호화하는 키로 사용된다.","answer":"X","explanation":"거짓이 정답입니다. Sec-WebSocket-Accept는 Key + 고정 GUID를 SHA-1 후 Base64한 증명값으로, 진짜 WebSocket 서버인지 확인하는 용도일 뿐 암호화·인증이 아닙니다. 보안은 wss(TLS)와 Origin·토큰 검사로 합니다."},{"id":69,"text":"wss://는 TLS 위에서 동작하는 WebSocket으로, 운영 환경에서는 ws:// 대신 wss://를 사용해야 한다.","answer":"O","explanation":"참이 정답입니다. ws://는 80번 평문, wss://는 443번 TLS + TCP입니다. 또 https 페이지에서 ws://로 연결하면 Mixed Content로 차단됩니다."},{"id":70,"text":"WebSocket close code 1006은 Close Frame 없이 비정상적으로 연결이 끊겼음을 의미한다.","answer":"O","explanation":"참이 정답입니다. 1000 정상 종료, 1001 떠남, 1006 비정상 끊김, 1008 정책 위반, 1009 메시지 과대, 1011 서버 내부 오류입니다. 핸드셰이크 실패 시에도 브라우저는 1006만 알려 줍니다."},{"id":71,"text":"브라우저는 WebSocket 연결에도 CORS를 적용하므로, 서버가 따로 Origin 헤더를 검사할 필요가 없다.","answer":"X","explanation":"거짓이 정답입니다. 브라우저는 WebSocket에 SOP·CORS를 적용하지 않습니다. 서버가 핸드셰이크 때 Origin을 허용 목록과 비교하지 않으면 Cross-Site WebSocket Hijacking(CSWSH)에 노출됩니다."},{"id":72,"text":"재연결 시 지수 백오프에 무작위 지터(jitter)를 섞는 이유는 다수 클라이언트가 동시에 재접속하는 thundering herd를 막기 위해서다.","answer":"O","explanation":"참이 정답입니다. 서버 재시작 직후 1만 명이 같은 순간 재접속하면 서버가 다시 죽을 수 있습니다. 재연결 시점을 무작위로 흩어 부하를 분산합니다."},{"id":73,"text":"WebSocket 서버를 여러 대로 늘려도 Redis Pub/Sub 같은 backplane 없이 모든 사용자에게 메시지가 자동으로 전달된다.","answer":"X","explanation":"거짓이 정답입니다. 연결 목록은 서버마다 메모리에 따로 있으므로(연결은 상태), A 서버의 메시지를 B 서버 사용자에게 전하려면 Redis·MQTT·Kafka 같은 Pub/Sub backplane이 필요합니다."},{"id":74,"text":"WebRTC는 미디어 전송에 TCP를 사용하여 재전송으로 영상 품질을 보장한다.","answer":"X","explanation":"거짓이 정답입니다. WebRTC는 UDP 기반(SRTP·SCTP over DTLS)입니다. 영상 통화에서는 늦게 오는 정확한 데이터보다 지금의 데이터가 중요하므로 TCP 재전송 대기(HOL blocking)를 피합니다."},{"id":75,"text":"WebRTC 표준에는 Signaling 방법이 정해져 있지 않아, 보통 WebSocket 등으로 직접 구현한다.","answer":"O","explanation":"참이 정답입니다. Signaling 서버는 SDP(Offer/Answer)와 ICE 후보를 교환하는 '소개' 역할만 하며, 그 방법은 개발자가 정합니다."},{"id":76,"text":"STUN 서버는 P2P 직접 연결이 실패했을 때 모든 미디어 트래픽을 대신 중계한다.","answer":"X","explanation":"거짓이 정답입니다. STUN은 NAT 바깥 공인 주소를 알려 주는 가벼운 서버입니다. 직접 연결이 안 될 때 모든 트래픽을 중계하는 것은 TURN 서버입니다."},{"id":77,"text":"BLE와 MQTT는 같은 계층의 기술이므로 IoT 제품에서는 둘 중 하나만 선택해야 한다.","answer":"X","explanation":"거짓이 정답입니다. BLE는 무선 링크(Link/PHY) 기술, MQTT는 메시지(Application) 프로토콜로 서로 다른 계층입니다. 실제로는 'BLE 센서 → 폰(Gateway) → MQTT → 서버'처럼 함께 씁니다."},{"id":78,"text":"MQTT에서 Publisher와 Subscriber는 메시지를 주고받기 위해 서로의 IP 주소를 알아야 한다.","answer":"X","explanation":"거짓이 정답입니다. MQTT는 Broker 중심 Pub/Sub 구조로, 양쪽 모두 Broker에만 연결하고 Topic으로 만납니다(공간·시간·동기 분리). 구독자를 추가해도 센서 코드는 그대로입니다."},{"id":79,"text":"MQTT 구독 패턴 inu/+/temp는 발행 토픽 inu/bldg7/301/temp를 수신한다.","answer":"X","explanation":"거짓이 정답입니다. +는 정확히 한 단계만 대응합니다. inu/bldg7/301/temp는 inu와 temp 사이가 두 단계이므로 수신하지 않습니다."},{"id":80,"text":"MQTT 구독 패턴 inu/#은 inu/bldg7/301/temp처럼 inu 아래의 모든 단계 토픽을 수신한다.","answer":"O","explanation":"참이 정답입니다. #은 그 아래 모든 단계(부모 단계 자신 포함)에 대응하며, 토픽의 맨 끝에만 사용할 수 있습니다."},{"id":81,"text":"MQTT 와일드카드 +와 #은 구독뿐 아니라 PUBLISH 토픽에도 사용할 수 있다.","answer":"X","explanation":"거짓이 정답입니다. 와일드카드는 구독(SUBSCRIBE) 전용입니다. inu/+/temp 같은 토픽으로는 발행할 수 없습니다."},{"id":82,"text":"MQTT QoS 1은 최소 1회 전달을 보장하지만, 수신자가 같은 메시지를 중복으로 받을 수 있다.","answer":"O","explanation":"참이 정답입니다. PUBACK을 받지 못하면 DUP=1로 재전송하므로 중복이 생길 수 있습니다. 대부분 QoS 1 + 수신 측 중복 제거(멱등 처리)로 운영하며, QoS 2가 항상 최선은 아닙니다."},{"id":83,"text":"Retained message는 토픽별 마지막 메시지 1개를 브로커가 저장해 두었다가, 새 구독자에게 구독 즉시 전달한다.","answer":"O","explanation":"참이 정답입니다. 대시보드를 켜자마자 '현재 값'을 보여 줄 때 씁니다. 오래된 값일 수 있으므로 payload에 timestamp를 넣는 것이 좋고, 빈 payload를 retain으로 발행하면 지워집니다."},{"id":84,"text":"Last Will(LWT)은 클라이언트가 Keep Alive 초과 등으로 비정상 종료될 때 브로커가 대신 발행하며, 정상 DISCONNECT 시에는 발행되지 않는다.","answer":"O","explanation":"참이 정답입니다. CONNECT 때 등록해 두면 비정상 종료 시 브로커가 'offline' 같은 메시지를 대신 발행합니다. Keep Alive 30초라면 약 1.5배인 45초 안에 감지됩니다."},{"id":85,"text":"MQTT에서 같은 Client ID로 두 클라이언트가 접속하면, 먼저 접속한 쪽의 연결이 끊긴다.","answer":"O","explanation":"참이 정답입니다. Client ID는 브로커 안에서 유일해야 합니다. 두 기기가 같은 ID를 쓰면 서로를 끊으며 계속 끊겼다 붙는 장애가 생깁니다."},{"id":86,"text":"주소창에 localhost:8000을 입력하면 어느 기기에서 입력하든 내 노트북의 서버를 가리킨다.","answer":"X","explanation":"거짓이 정답입니다. localhost는 '입력한 그 기기 자신'을 가리킵니다. 친구 휴대폰에서 입력하면 친구 휴대폰을 가리키므로, 다른 사람이 쓰게 하려면 인터넷에서 접속 가능한 주소와 서버가 필요합니다."},{"id":87,"text":"AWS에서 VPC는 하나의 리전에 속하고, 서브넷 하나는 하나의 AZ에 속한다.","answer":"O","explanation":"참이 정답입니다. VPC는 한 Region 안의 가상 네트워크이며, 그 안을 나눈 서브넷은 각각 하나의 Availability Zone에 배치됩니다."},{"id":88,"text":"Availability Zone(AZ)은 서울·도쿄처럼 서로 다른 지리적 지역을 의미한다.","answer":"X","explanation":"거짓이 정답입니다. 서울처럼 클라우드가 운영되는 지리적 지역은 Region입니다. AZ는 한 리전 안에서 장애 영향을 줄이도록 분리한 데이터센터 구역입니다."},{"id":89,"text":"10.x.x.x, 172.16~31.x.x, 192.168.x.x는 사설 IP 범위로, 인터넷에서 직접 찾아올 수 없다.","answer":"O","explanation":"참이 정답입니다. 사설 IP는 한 네트워크 안에서만 쓰는 주소(아파트 단지 안의 '101동 1203호')이고, 공인 IP는 인터넷 전체에서 유일한 주소(도로명 주소)입니다."},{"id":90,"text":"10.0.10.0/24는 10.0.0.0/16 범위 안에 포함되는 더 작은 주소 범위이며, 10.0.10.5는 이 /24 서브넷에 속한다.","answer":"O","explanation":"참이 정답입니다. /16은 앞 16비트(10.0) 고정, /24는 앞 24비트(10.0.10) 고정입니다. 10.0.10.5는 10.0.10으로 시작하므로 앱 서브넷에 속합니다."},{"id":91,"text":"라우팅 테이블에서 목적지가 여러 행에 해당하면 0.0.0.0/0처럼 더 넓은 범위의 경로가 우선한다.","answer":"X","explanation":"거짓이 정답입니다. 더 구체적인(prefix가 긴) 경로가 우선합니다. DB 10.0.20.5는 10.0.0.0/16과 0.0.0.0/0에 모두 해당하지만 /16(local)이 우선합니다."},{"id":92,"text":"Public Subnet과 Private Subnet은 라우팅 테이블에 0.0.0.0/0 → IGW 경로가 있는지 여부로 구분된다.","answer":"O","explanation":"참이 정답입니다. 이름표가 아니라 라우팅 테이블의 한 줄이 차이를 만듭니다. IGW 경로가 있으면 Public, NAT 또는 경로가 없으면 Private Subnet입니다."},{"id":93,"text":"NAT Gateway를 사용하면 외부 인터넷에서 Private Subnet의 API 서버로 새 연결을 시작할 수 있다.","answer":"X","explanation":"거짓이 정답입니다. NAT Gateway는 내부 서버가 밖으로 나가는(Outbound) 연결만 시작할 수 있게 하는 출구입니다. 응답은 돌아오지만 외부에서 새 연결을 시작할 수는 없습니다."},{"id":94,"text":"로드 밸런서를 사용하면 뒤의 서버를 늘리거나 교체해도 사용자는 같은 대표 주소로 계속 접속할 수 있다.","answer":"O","explanation":"참이 정답입니다. 사용자는 로드 밸런서 주소 하나만 알면 되고, 로드 밸런서가 정상인 서버들에 요청을 나눠 보냅니다."},{"id":95,"text":"로드 밸런서는 상태 확인(health check)을 통과한 정상 서버로만 요청을 보낸다.","answer":"O","explanation":"참이 정답입니다. 서버를 두 AZ에 나눠 두는 Multi-AZ 배치와 함께 쓰면 한 서버가 멈춰도 다른 서버가 요청을 받습니다. 단, DB와 외부 호출 경로의 장애 대비는 따로 설계해야 합니다."},{"id":96,"text":"Security Group은 Stateful이므로 허용된 인바운드 연결에 대한 응답 트래픽은 별도 규칙 없이 자동으로 허용된다.","answer":"O","explanation":"참이 정답입니다. Security Group은 리소스(네트워크 인터페이스)에 적용하는 가상 방화벽이며, 허용된 연결의 응답을 자동 허용합니다."},{"id":97,"text":"DB(PostgreSQL 5432) 보안 그룹은 관리 편의를 위해 인터넷 전체(0.0.0.0/0)에 열어 두는 것이 권장된다.","answer":"X","explanation":"거짓이 정답입니다. DB 포트 5432는 API 서버의 요청에만 허용해야 합니다. 예시 설계는 LB는 443(인터넷), API는 8000(LB에서만), DB는 5432(API에서만)입니다."},{"id":98,"text":"Network ACL은 서브넷 단위로 적용되며, 규칙 번호 순으로 허용·거부를 판단하고 양방향 규칙을 모두 확인해야 한다.","answer":"O","explanation":"참이 정답입니다. Security Group은 리소스 단위·Stateful인 반면, Network ACL은 서브넷 단위이며 응답 방향 규칙도 직접 확인해야 합니다."},{"id":99,"text":"AWS에서 /24 서브넷을 만들면 256개 IP 주소를 모두 서버에 할당할 수 있다.","answer":"X","explanation":"거짓이 정답입니다. /24는 2⁸ = 256개 주소이지만 AWS가 5개를 예약하므로 실제로 사용할 수 있는 주소는 251개입니다."},{"id":100,"text":"VPC Flow Logs에는 HTTP 요청 본문(Body)까지 기록되므로 요청 내용을 분석할 수 있다.","answer":"X","explanation":"거짓이 정답입니다. Flow Logs에는 IP, 포트, ACCEPT/REJECT 같은 흐름 정보만 기록되고 요청 본문은 담기지 않습니다. 차단 여부를 좁히는 데 사용합니다."}]</script>
+<script>
+'use strict';
+const oxBank=JSON.parse(document.getElementById('ox-questions').textContent).map(question=>({
+ ...question,explanation:question.explanation.replace(/^(?:참|거짓)이 정답입니다\.\s*/, '')
+}));
+const oxById=new Map(oxBank.map(question=>[question.id,question]));
+const oxCounts=[10,20,30,40,50];
+const terms=[
+ ['OTP',6,5,'One-Time Password','은행 앱에서 ‘1회용’ 비밀번호를 받아.','로그인할 때 한 번 쓰고 버리는 비밀번호야.','Password'],
+ ['TOTP',6,5,'Time-based One-Time Password','인증 번호 옆에 30초 타이머가 돌아가.','맨 앞 T는 시간이 기준이라는 뜻이야.','Time-based'],
+ ['SSO',6,15,'Single Sign-On','학교 포털에 한 번 로그인하면 연결된 서비스도 바로 열려.','한 번의 로그인으로 여러 서비스에 들어가.','Sign-On'],
+ ['MQTT',7,10,'Message Queuing Telemetry Transport','멀리 있는 센서 메시지가 배달 줄에 들어와.','T 두 개 중 첫 번째는 원격 측정, 두 번째는 운반이야.','Telemetry'],
+ ['QoS',7,12,'Quality of Service','택배 앱에서 배송 서비스의 품질을 골라.','Q는 품질, 작은 o는 짧은 전치사야.','Quality'],
+ ['LWT',7,12,'Last Will and Testament','센서가 꺼지면 브로커가 offline이라는 유언을 대신 보내.','마지막 유언장을 뜻해. W와 T 사이에 접속사가 있어.','Testament'],
+ ['MFA',6,5,'Multi-Factor Authentication','비밀번호를 넣고 휴대폰으로도 승인해야 문이 열려.','F는 인증에 쓰는 각각의 요소를 뜻해.','Factor'],
+ ['TLS',6,3,'Transport Layer Security','택배가 지나가는 전송 계층 입구에 자물쇠가 달려 있어.','T는 전송, L은 층, S는 보안이야.','Layer'],
+ ['SSE',7,2,'Server-Sent Events','대시보드에 서버가 보낸 알림이 한 줄씩 쌓여.','두 번째 S는 ‘보내다’의 과거분사야.','Sent'],
+ ['BLE',7,9,'Bluetooth Low Energy','코인 배터리 센서에 블루투스 로고와 절전 표시가 떠 있어.','블루투스인데 에너지를 적게 써. L은 ‘낮은’이야.','Low']
+].map(([id,week,page,full,scene,hint,blank])=>({id,week,page,full,scene,hint,blank}));
+const byId=Object.fromEntries(terms.map(term=>[term.id,term]));
+const meanings={
+ OTP:['일회용 비밀번호','로그인이나 거래 확인에 한 번만 사용할 수 있는 비밀번호야.'],
+ TOTP:['시간 기반 일회용 비밀번호','현재 시각을 바탕으로 생성돼. 인증 앱에 뜨는 번호는 보통 30초마다 바뀌어.'],
+ SSO:['통합 로그인','한 번 로그인하면 연결된 여러 서비스를 각각 다시 로그인하지 않고 이용할 수 있어.'],
+ MQTT:['메시지 큐잉 원격 측정 전송','센서 같은 기기가 브로커에 메시지를 보내면, 그 주제를 구독한 쪽이 받아보는 경량 통신 규약이야.'],
+ QoS:['서비스 품질 · MQTT의 메시지 전달 보장 수준','MQTT에서 메시지를 받을 횟수를 최대 한 번, 최소 한 번, 정확히 한 번 중에서 정해.'],
+ LWT:['마지막 유언장 · MQTT의 유언 메시지','기기가 비정상적으로 연결을 끊으면, 브로커가 그 기기가 미리 맡긴 메시지를 대신 보내.'],
+ MFA:['다중 요소 인증','비밀번호와 휴대폰 승인처럼 서로 다른 종류의 인증 요소를 두 가지 이상 확인해.'],
+ TLS:['전송 계층 보안','네트워크 통신을 암호화하고, 데이터가 중간에 바뀌었는지 확인하며, 통신 상대의 신원을 확인할 수 있게 해.'],
+ SSE:['서버 전송 이벤트','서버가 열린 HTTP 연결을 통해 브라우저로 이벤트를 계속 보내는 단방향 방식이야.'],
+ BLE:['저전력 블루투스','센서나 웨어러블처럼 전력을 적게 쓰는 기기에 적합한 근거리 무선 통신 기술이야.']
+};
+const chapterWeeks=[5,6,7];
+const chapters={5:'Week 5 · Web & REST API',6:'Week 6 · 인증과 웹 보안',7:'Week 7 · 실시간·IoT 네트워킹'};
+const appendixPages={5:15,6:15,7:14};
+const learningStages=[0,1,2];
+const appendix={
+ 5:'API ASGI CDN CORS CRUD CSRF DB DNS gRPC HATEOAS HTML HTTP HTTPS IoT ISO JS JSON JSP JWT LB LLM MIME OAS OAuth ORM POX REST RFC RMM RPC RTT SOP SPA SQL SSE SSR TCP TLS UI URI URL XHR XML XSS YAML'.split(' '),
+ 6:'AAA ABAC AEAD AES API AuthN AuthZ BCP CA CAPTCHA CORS CRL CSP CSRF DH ECDHE ECC ECDSA FIDO GCM HMAC HS256 HSTS HTTPS IDOR JWE JWS JWT KDF MAC MFA 2FA MITM mTLS OAuth OCSP OIDC OTP TOTP OWASP PBKDF2 PFS PKCE PKI RBAC RFC RS256 ES256 RSA RTT SAN SHA sid SNI SQLi SSL SSO TLS WAF WebAuthn XSS'.split(' '),
+ 7:'ACL API BLE CDN CoAP CORS CSWSH DoS DTLS GATT GUID HOL HTTP ICE IoT JSON LB LLM LoRaWAN 6LoWPAN LTE-M LWT MCU MIME MQTT mTLS NAT NB-IoT P2P QoS RFC RTC RTT SCTP SDP SFU SHA-1 SOP SRTP SSE STUN TCP TLS TTFT TURN UDP UUID WebRTC WS WSS'.split(' ')
+};
+const additional=`ASGI|Asynchronous Server Gateway Interface|비동기 서버 게이트웨이 인터페이스|Python 비동기 웹 서버와 애플리케이션을 연결하는 표준 인터페이스야.
+CRUD|Create · Read · Update · Delete|생성·조회·수정·삭제|게시판 글을 쓰고, 읽고, 고치고, 지우는 네 가지 데이터 조작이야.
+DB|Database|데이터베이스|서비스가 사용하는 데이터를 정리해서 저장하고 조회하는 곳이야.
+DNS|Domain Name System|도메인 이름 시스템|브라우저에 입력한 도메인 이름으로 서버의 IP 주소를 찾아.
+gRPC|Google Remote Procedure Call|구글 원격 프로시저 호출|HTTP/2와 Protobuf를 이용해 다른 서버에 있는 함수를 호출해.
+HATEOAS|Hypermedia As The Engine Of Application State|애플리케이션 상태의 엔진으로서의 하이퍼미디어|학생 정보 응답에 수강 과목 링크를 넣는 것처럼, 응답의 링크로 다음에 할 수 있는 행동을 안내해.
+HTML|HyperText Markup Language|하이퍼텍스트 마크업 언어|제목, 문단, 링크처럼 웹페이지의 구조를 표시해.
+ISO|International Organization for Standardization|국제표준화기구|여러 나라에서 공통으로 쓸 수 있는 국제 표준을 만드는 기구야.
+JS|JavaScript|자바스크립트|웹페이지에서 버튼 클릭을 처리하고, 서버에서 받은 데이터로 화면을 바꿀 수 있는 언어야.
+JSP|JavaServer Pages~Java Server Pages|자바 서버 페이지|서버가 자바 기반 템플릿으로 HTML을 만들어 브라우저에 보내는 기술이야.
+OAS|OpenAPI Specification|OpenAPI 명세|API의 경로, 메서드, 입력과 출력 형식을 정해진 형식으로 문서화해.
+ORM|Object-Relational Mapping|객체-관계 매핑|데이터베이스 테이블의 행을 프로그램의 객체로 다룰 수 있게 해.
+POX|Plain Old XML|일반 XML|별도의 메시지 규약을 덧씌우지 않고 기본 XML 형식으로 데이터를 표현하는 방식을 가리켜.
+REST|Representational State Transfer|표현 상태 전송|자원을 식별하고 그 표현을 주고받도록 웹 시스템을 설계하는 아키텍처 스타일이야.
+RMM|Richardson Maturity Model|리처드슨 성숙도 모델|API가 REST 원칙을 얼마나 따르는지 Level 0부터 3까지 나눠 설명해.
+RPC|Remote Procedure Call|원격 프로시저 호출|네트워크 건너편의 서버에 있는 함수를 호출하고 결과를 받아.
+SPA|Single Page Application|단일 페이지 애플리케이션|처음 받은 페이지 안에서 필요한 데이터나 화면을 갱신해.
+SQL|Structured Query Language|구조화 질의어|관계형 데이터베이스에서 데이터를 조회하거나 수정할 때 사용하는 언어야.
+SSR|Server-Side Rendering|서버 측 렌더링|서버가 템플릿과 데이터를 결합해 완성한 HTML을 브라우저에 보내.
+UI|User Interface|사용자 인터페이스|사용자가 서비스와 상호작용하는 화면, 버튼, 입력창 등을 뜻해.
+URI|Uniform Resource Identifier|통합 자원 식별자|학생 한 명이나 학생 목록처럼 특정 자원을 가리키는 문자열이야.
+URL|Uniform Resource Locator|통합 자원 위치 지정자|웹에서 자원이 어디에 있고 어떤 방식으로 접근하는지 알려 주는 주소야.
+XHR|XMLHttpRequest|XML HTTP 요청|브라우저에서 페이지 전체를 다시 불러오지 않고 서버에 HTTP 요청을 보낼 수 있는 인터페이스야.
+XML|eXtensible Markup Language|확장 가능 마크업 언어|태그를 사용해 구조화된 데이터를 표현하는 형식이야.
+YAML|YAML Ain't Markup Language|YAML 데이터 형식|사람이 읽기 쉬운 들여쓰기와 키·값 표현을 사용해 설정이나 데이터를 표현해.
+AAA|Authentication, Authorization, Accounting|인증·인가·사용 기록|누구인지 확인하고 권한을 정한 뒤 사용 내역을 남겨.
+ABAC|Attribute-Based Access Control|속성 기반 접근 제어|사용자나 자원의 속성으로 접근 권한을 정해.
+AEAD|Authenticated Encryption with Associated Data|연관 데이터 인증 암호화|본문을 암호화하고 연관 데이터의 무결성도 확인해.
+AES|Advanced Encryption Standard|고급 암호화 표준|같은 비밀키로 암호화와 복호화를 하는 표준이야.
+API|Application Programming Interface|응용 프로그램 인터페이스|프로그램끼리 기능을 요청하고 결과를 주고받는 약속이야.
+AuthN|Authentication|인증|요청한 사람이 누구인지 확인해.
+AuthZ|Authorization|인가|사용자가 특정 행동을 할 권한이 있는지 판단해.
+BCP|Best Current Practice|현재 모범 사례|현재 권장되는 운영과 기술 사용 지침이야.
+CA|Certificate Authority|인증 기관|디지털 인증서를 발급하고 서명해.
+CAPTCHA|Completely Automated Public Turing test to tell Computers and Humans Apart|사람과 컴퓨터를 구별하는 자동 공개 튜링 검사|그림 고르기 같은 검사로 자동화 프로그램과 사람을 구별해.
+CORS|Cross-Origin Resource Sharing|교차 출처 리소스 공유|브라우저가 다른 출처의 응답을 읽어도 되는지 서버 헤더로 판단해.
+CRL|Certificate Revocation List|인증서 폐기 목록|더 이상 신뢰하면 안 되는 인증서를 모은 목록이야.
+CSP|Content Security Policy|콘텐츠 보안 정책|브라우저가 실행하거나 불러올 수 있는 콘텐츠를 제한해.
+CSRF|Cross-Site Request Forgery|교차 사이트 요청 위조|로그인된 브라우저로 사용자가 원치 않은 요청을 보내게 하는 공격이야.
+DH|Diffie–Hellman|디피–헬먼 키 합의|공개 값을 교환해 양쪽이 같은 공유 비밀을 만들어.
+ECDHE|Elliptic Curve Diffie–Hellman Ephemeral|타원곡선 임시 디피–헬먼|타원곡선과 연결마다 만드는 임시 키로 공유 비밀을 합의해.
+ECC|Elliptic Curve Cryptography|타원곡선 암호|타원곡선의 성질을 이용하는 공개키 암호 기술이야.
+ECDSA|Elliptic Curve Digital Signature Algorithm|타원곡선 전자서명 알고리즘|타원곡선으로 전자서명을 만들고 검증해.
+FIDO|Fast IDentity Online|온라인 신원 인증 표준|패스키나 보안 키를 이용하는 공개키 인증에 쓰여.
+GCM|Galois/Counter Mode|갈루아·카운터 모드|암호화와 무결성 검증을 함께 제공하는 모드야.
+HMAC|Hash-based Message Authentication Code|해시 기반 메시지 인증 코드|공유 비밀키와 해시로 메시지의 무결성을 확인해.
+HS256|HMAC with SHA-256|SHA-256 기반 HMAC|JWT에 쓰이는 공유 비밀키 기반 인증 알고리즘 이름이야.
+HSTS|HTTP Strict Transport Security|HTTP 엄격 전송 보안|브라우저가 지정 기간 동안 해당 사이트에 HTTPS로 접속하도록 해.
+HTTPS|HyperText Transfer Protocol Secure|보안 HTTP|TLS가 보호하는 연결에서 HTTP를 사용해.
+IDOR|Insecure Direct Object Reference|안전하지 않은 직접 객체 참조|권한 검사가 빠져 다른 사람의 객체에 접근할 수 있는 취약점이야.
+JWE|JSON Web Encryption|JSON 웹 암호화|데이터를 암호화해 내용을 보호하는 웹 표준 형식이야.
+JWS|JSON Web Signature|JSON 웹 서명|데이터에 전자서명이나 MAC을 붙이는 웹 표준 형식이야.
+JWT|JSON Web Token|JSON 웹 토큰|사용자나 권한 등 여러 정보를 담는 토큰 형식이야.
+KDF|Key Derivation Function|키 유도 함수|비밀번호나 공유 비밀 같은 입력에서 암호 키를 만들어.
+MAC|Message Authentication Code|메시지 인증 코드|비밀키로 메시지의 무결성과 출처를 확인해.
+2FA|Two-Factor Authentication|이중 요소 인증|서로 다른 종류의 인증 요소 두 가지를 확인해.
+MITM|Man-In-The-Middle|중간자 공격|두 통신 상대 사이에 끼어들어 메시지를 엿보거나 바꾸는 공격이야.
+mTLS|Mutual Transport Layer Security|상호 TLS|서버와 클라이언트가 TLS 연결에서 서로의 신원을 인증해.
+OAuth|Open Authorization|개방형 권한 위임|다른 앱에 비밀번호를 주지 않고 필요한 접근 권한을 위임해.
+OCSP|Online Certificate Status Protocol|온라인 인증서 상태 확인 프로토콜|인증서가 폐기됐는지 온라인으로 조회해.
+OIDC|OpenID Connect|오픈아이디 커넥트|OAuth 2.0에 로그인과 사용자 신원 확인 기능을 더해.
+OWASP|Open Worldwide Application Security Project|오픈 월드와이드 애플리케이션 보안 프로젝트|웹 애플리케이션 보안 기준과 자료를 공개하는 프로젝트야.
+PBKDF2|Password-Based Key Derivation Function 2|비밀번호 기반 키 유도 함수 2|반복 계산으로 비밀번호에서 암호 키를 얻어.
+PFS|Perfect Forward Secrecy|완전 순방향 비밀성|장기 개인키가 나중에 유출돼도 이미 끝난 통신을 보호해.
+PKCE|Proof Key for Code Exchange|코드 교환용 증명 키|토큰 교환 때 인증 코드를 처음 요청한 앱인지 증명해.
+PKI|Public Key Infrastructure|공개키 기반 구조|인증 기관과 인증서 등을 통해 공개키의 소유자를 확인해.
+RBAC|Role-Based Access Control|역할 기반 접근 제어|학생이나 관리자처럼 사용자 역할에 따라 권한을 정해.
+RFC|Request for Comments|의견 요청 문서|인터넷 규격과 모범 사례 등을 공개하는 문서 시리즈야.
+RS256|RSA Signature with SHA-256|SHA-256 기반 RSA 서명|RSA와 SHA-256을 조합한 서명 방식이야.
+ES256|ECDSA Signature with SHA-256|SHA-256 기반 ECDSA 서명|타원곡선 서명과 SHA-256을 조합한 방식이야.
+RSA|Rivest–Shamir–Adleman|리베스트·샤미르·애들먼|개발자 세 사람의 성을 딴 공개키 알고리즘이야.
+RTT|Round-Trip Time|왕복 시간|요청을 보내고 응답이 돌아오기까지 걸리는 시간이야.
+SAN|Subject Alternative Name|주체 대체 이름|인증서가 유효한 도메인 이름 등을 담는 필드야.
+SHA|Secure Hash Algorithm|안전한 해시 알고리즘|데이터를 일정한 길이의 해시값으로 바꾸는 알고리즘 계열이야.
+sid|Session ID|세션 식별자|서버가 어떤 접속이나 로그인 세션인지 구별하는 값이야.
+SNI|Server Name Indication|서버 이름 표시|TLS 연결 시작 시 접속하려는 호스트 이름을 알려 줘.
+SQLi|SQL Injection|SQL 삽입 공격|외부 입력이 SQL 명령으로 해석돼 의도와 다른 쿼리가 실행되는 공격이야.
+SSL|Secure Sockets Layer|보안 소켓 계층|TLS가 나오기 전에 쓰이던 보안 통신 프로토콜이야.
+WAF|Web Application Firewall|웹 애플리케이션 방화벽|웹 애플리케이션에 들어오는 HTTP 요청을 검사해 위협을 막아.
+WebAuthn|Web Authentication|웹 인증|웹에서 패스키나 보안 키로 로그인하는 데 쓰이는 표준이야.
+XSS|Cross-Site Scripting|교차 사이트 스크립팅|공격자가 넣은 스크립트가 다른 사용자의 브라우저에서 실행되는 공격이야.
+ACL|Access Control List|접근 제어 목록|누가 어떤 자원에 접근할 수 있는지 정한 목록이야.
+CDN|Content Delivery Network|콘텐츠 전송 네트워크|사용자와 가까운 서버에서 콘텐츠를 전달해.
+CoAP|Constrained Application Protocol|제약 환경용 애플리케이션 프로토콜|자원이 부족한 IoT 장치를 위한 경량 웹 프로토콜이야.
+CSWSH|Cross-Site WebSocket Hijacking|교차 사이트 웹소켓 탈취|다른 사이트가 사용자 브라우저로 인증된 웹소켓 연결을 열게 하는 공격이야.
+DoS|Denial of Service|서비스 거부|공격으로 정상 사용자가 서비스를 쓰기 어려워지는 일이야.
+DTLS|Datagram Transport Layer Security|데이터그램 전송 계층 보안|UDP 같은 데이터그램 전송에 TLS와 비슷한 보안을 제공해.
+GATT|Generic Attribute Profile|일반 속성 프로파일|BLE에서 데이터를 서비스와 특성으로 정리해 읽고 쓰는 규칙이야.
+GUID|Globally Unique Identifier|전역 고유 식별자|여러 시스템 전체에서 항목을 구별하는 식별자야.
+HOL|Head-of-Line Blocking~Head-of-Line|선두 지연|맨 앞 데이터가 막혀 뒤에 준비된 데이터도 기다리는 현상이야.
+HTTP|HyperText Transfer Protocol|하이퍼텍스트 전송 프로토콜|웹에서 요청과 응답을 주고받는 통신 규약이야.
+ICE|Interactive Connectivity Establishment|대화형 연결 수립|WebRTC에서 연결 후보를 모아 사용 가능한 경로를 찾아.
+IoT|Internet of Things|사물인터넷|센서나 가전 같은 실제 사물을 네트워크로 연결해.
+JSON|JavaScript Object Notation|자바스크립트 객체 표기법|키와 값 등을 텍스트로 표현해 데이터를 주고받는 형식이야.
+LB|Load Balancer|부하 분산기|들어오는 요청을 여러 서버로 나눠 보내.
+LLM|Large Language Model|대규모 언어 모델|많은 텍스트를 학습해 언어를 이해하고 생성하는 모델이야.
+LoRaWAN|Long Range Wide Area Network|장거리 광역 네트워크|저전력 장치가 멀리 소량의 데이터를 보내는 규격이야.
+6LoWPAN|IPv6 over Low-Power Wireless Personal Area Networks~IPv6 over Low-Power Wireless PAN|저전력 무선 개인 영역망 위의 IPv6|저전력 무선망에서 IPv6 패킷을 압축해 주고받을 수 있게 해.
+LTE-M|Long Term Evolution for Machines~LTE for Machines|기기용 LTE|IoT 장치에 쓰는 저전력 이동통신 방식이야.
+MCU|Microcontroller Unit~Multipoint Control Unit|마이크로컨트롤러 장치 또는 다지점 제어 장치|임베디드에서는 제어용 칩, 영상회의에서는 미디어를 합성하는 장치야.
+MIME|Multipurpose Internet Mail Extensions|다목적 인터넷 메일 확장|메일 첨부나 HTTP 콘텐츠의 형식을 표시하는 데 쓰여.
+NAT|Network Address Translation|네트워크 주소 변환|패킷의 IP 주소를 바꿔 내부 기기가 외부와 통신할 수 있게 해.
+NB-IoT|Narrowband Internet of Things|협대역 사물인터넷|소량의 데이터를 보내는 저전력 IoT 이동통신 방식이야.
+P2P|Peer-to-Peer|장치 간 직접 통신|참가자가 대등한 역할로 서로 직접 데이터를 주고받는 구조야.
+RTC|Real-Time Communication|실시간 통신|음성이나 영상 등을 낮은 지연으로 주고받아.
+SCTP|Stream Control Transmission Protocol|스트림 제어 전송 프로토콜|여러 스트림에서 메시지 단위의 전송을 지원해.
+SDP|Session Description Protocol|세션 설명 프로토콜|영상과 음성에 쓸 미디어 형식과 연결 정보를 기술해.
+SFU|Selective Forwarding Unit|선택적 전달 장치|영상회의에서 참가자의 미디어를 골라 다른 참가자에게 전달해.
+SHA-1|Secure Hash Algorithm 1|안전한 해시 알고리즘 1|SHA 계열의 초기 해시 알고리즘이야.
+SOP|Same-Origin Policy|동일 출처 정책|브라우저가 다른 출처의 데이터에 접근하는 것을 기본적으로 제한해.
+SRTP|Secure Real-time Transport Protocol|보안 실시간 전송 프로토콜|실시간 음성과 영상 패킷을 암호화하고 인증해.
+STUN|Session Traversal Utilities for NAT|NAT 통과를 위한 세션 도구|NAT 바깥에서 내 주소와 포트가 어떻게 보이는지 확인해.
+TCP|Transmission Control Protocol|전송 제어 프로토콜|데이터가 순서대로 전달되도록 관리하는 연결형 전송 프로토콜이야.
+TTFT|Time To First Token|첫 토큰까지 걸리는 시간|요청 후 모델의 첫 출력 토큰을 받기까지 걸리는 시간이야.
+TURN|Traversal Using Relays around NAT|릴레이를 이용한 NAT 통과|직접 연결하기 어려울 때 중계 서버가 데이터를 전달해.
+UDP|User Datagram Protocol|사용자 데이터그램 프로토콜|연결 설정 없이 데이터그램을 보내는 전송 프로토콜이야.
+UUID|Universally Unique Identifier|범용 고유 식별자|서로 다른 시스템에서도 항목을 고유하게 구별하는 값이야.
+WebRTC|Web Real-Time Communication|웹 실시간 통신|브라우저에서 음성·영상·데이터를 실시간으로 주고받아.
+WS|WebSocket|웹소켓|브라우저와 서버 간 양방향 메시지 연결을 유지해.
+WSS|WebSocket Secure|보안 웹소켓|웹소켓 연결을 TLS로 보호해.`;
+for(const row of additional.split('\n')){
+ const [id,raw,korean,definition]=row.split('|');
+ const forms=raw.split('~'),full=forms[0];
+ const week=chapterWeeks.find(number=>appendix[number].includes(id));
+ const page=appendixPages[week];
+ const blank=full.split(' ').at(-1).replace(/[(),]/g,'');
+ const term={id,week,page,forms,full,blank,scene:definition,hint:korean};
+ terms.push(term);
+ byId[id]=term;
+ meanings[id]=[korean,definition];
+}
+const basicOrder=[...new Set(chapterWeeks.flatMap(week=>appendix[week]))];
+const choiceQuestions=new Map(`OTP|Password|Passcode|Phrase|PIN
+TOTP|Time-based|Time-bound|Time-limited|Time-stamped
+SSO|Single|Shared|Session|Secure
+MQTT|Transport|Transfer|Transmission|Tunneling
+QoS|Quality|Quantity|Quota|Queue
+LWT|Testament|Transfer|Transmission|Tracking
+MFA|Factor|Form|Feature|Function
+TLS|Transport|Transfer|Transmission|Tunnel
+SSE|Events|Endpoints|Errors|Entries
+BLE|Energy|Emission|Entropy|Encoding
+ASGI|Interface|Integration|Infrastructure|Implementation
+CRUD|Update|Upload|Upgrade|Undo
+DB|Database|Data Buffer|Data Broker|Data Bus
+DNS|Domain|Directory|Destination|Dynamic
+gRPC|Procedure|Process|Protocol|Program
+HATEOAS|State|Session|Service|Structure
+HTML|Markup|Modeling|Mapping|Formatting
+ISO|Standardization|Security|Specifications|Synchronization
+JS|JavaScript|Java Server|Java Shell|Java Service
+JSP|Pages|Panels|Programs|Packages
+OAS|Specification|Schema|Standard|Service
+ORM|Mapping|Modeling|Management|Migration
+POX|Old|Ordered|Open|Optimized
+REST|Transfer|Transport|Transmission|Translation
+RMM|Maturity|Measurement|Management|Modularity
+RPC|Procedure|Process|Protocol|Program
+SPA|Page|Panel|Process|Platform
+SQL|Structured|Sequential|Standardized|Semantic
+SSR|Rendering|Routing|Resolution|Retrieval
+UI|Interface|Integration|Interaction|Implementation
+URI|Identifier|Index|Indicator|Identity
+URL|Locator|Label|Link|Lookup
+XHR|Request|Response|Resource|Resolver
+XML|Markup|Modeling|Mapping|Metadata
+YAML|Markup|Modeling|Mapping|Metadata
+AAA|Accounting|Auditing|Administration|Assessment
+ABAC|Attribute|Activity|Account|Address
+AEAD|Associated|Authenticated|Authorized|Attached
+AES|Standard|Scheme|System|Specification
+API|Interface|Integration|Infrastructure|Implementation
+AuthN|Authentication|Authorization|Authority|Accounting
+AuthZ|Authorization|Authentication|Authority|Accounting
+BCP|Practice|Policy|Procedure|Protocol
+CA|Authority|Authentication|Authorization|Assessment
+CAPTCHA|Public|Private|Procedural|Programmatic
+CORS|Origin|Object|Operation|Organization
+CRL|Revocation|Renewal|Registration|Replacement
+CSP|Security|Secrecy|Safety|Service
+CSRF|Forgery|Forwarding|Filtering|Flooding
+DH|Hellman|Huffman|Hamming|Herman
+ECDHE|Ephemeral|Encrypted|Extended|Enhanced
+ECC|Cryptography|Cipher|Coding|Checksum
+ECDSA|Signature|Security|Secrecy|Signing
+FIDO|Online|Offline|Open|Operation
+GCM|Counter|Cipher|Chain|Checksum
+HMAC|Authentication|Authorization|Accounting|Assessment
+HS256|HMAC|Hash|Handshake|Hybrid
+HSTS|Security|Secrecy|Safety|Service
+HTTPS|Secure|Security|Secrecy|Signed
+IDOR|Reference|Request|Response|Resolver
+JWE|Encryption|Encoding|Exchange|Extension
+JWS|Signature|Security|Secrecy|Session
+JWT|Token|Ticket|Template|Transport
+KDF|Derivation|Distribution|Delegation|Delivery
+MAC|Authentication|Authorization|Accounting|Assessment
+2FA|Authentication|Authorization|Accounting|Assessment
+MITM|Middle|Machine|Media|Module
+mTLS|Mutual|Managed|Mandatory|Multilateral
+OAuth|Authorization|Authentication|Authority|Accounting
+OCSP|Status|Security|Signature|Storage
+OIDC|Connect|Control|Credential|Certificate
+OWASP|Security|Secrecy|Safety|Service
+PBKDF2|Derivation|Distribution|Delegation|Delivery
+PFS|Secrecy|Security|Safety|Service
+PKCE|Exchange|Encryption|Encoding|Extension
+PKI|Infrastructure|Interface|Integration|Implementation
+RBAC|Role|Rule|Risk|Resource
+RFC|Comments|Changes|Confirmation|Clarification
+RS256|Signature|Security|Secrecy|Session
+ES256|Signature|Security|Secrecy|Session
+RSA|Adleman|Ackermann|Anderson|Alberts
+RTT|Time|Timeout|Timestamp|Timer
+SAN|Subject|Server|Session|Site
+SHA|Secure|Security|Secrecy|Signed
+sid|Session|Server|Service|Site
+SNI|Indication|Identifier|Index|Inspection
+SQLi|Injection|Insertion|Integration|Inspection
+SSL|Secure|Security|Secrecy|Signed
+WAF|Firewall|Filter|Framework|Function
+WebAuthn|Authentication|Authorization|Authority|Accounting
+XSS|Scripting|Spoofing|Scanning|Sniffing
+ACL|List|Layer|Level|Log
+CDN|Delivery|Distribution|Distribution-layer|Discovery
+CoAP|Constrained|Connected|Cooperative|Configurable
+CSWSH|Hijacking|Handling|Handshake|Hosting
+DoS|Denial|Disruption|Destruction|Degradation
+DTLS|Datagram|Data|Distributed|Dynamic
+GATT|Attribute|Access|Address|Authentication
+GUID|Globally|Generally|Group-wide|Geographically
+HOL|Blocking|Buffering|Bundling|Batching
+HTTP|Transfer|Transport|Transmission|Translation
+ICE|Establishment|Exchange|Extension|Evaluation
+IoT|Things|Terminals|Tools|Telemetry
+JSON|Notation|Naming|Network|Numbering
+LB|Balancer|Broker|Buffer|Bridge
+LLM|Language|Learning|Logic|Lexical
+LoRaWAN|Wide|Wireless|Wired|Worldwide
+6LoWPAN|Personal|Private|Public|Portable
+LTE-M|Machines|Modules|Meters|Messaging
+MCU|Unit|Utility|Update|User
+MIME|Extensions|Encoding|Exchange|Envelope
+NAT|Translation|Transfer|Transformation|Transmission
+NB-IoT|Narrowband|Network-Based|Node-Based|Nearband
+P2P|Peer-to-Peer|Peer-to-Proxy|Point-to-Peer|Port-to-Port
+RTC|Communication|Control|Connection|Coordination
+SCTP|Transmission|Transport|Transfer|Tunneling
+SDP|Description|Discovery|Distribution|Delivery
+SFU|Forwarding|Filtering|Framing|Flow
+SHA-1|Secure|Security|Secrecy|Signed
+SOP|Policy|Protocol|Procedure|Permission
+SRTP|Transport|Transfer|Transmission|Tunneling
+STUN|Utilities|Usage|Upgrade|Updates
+TCP|Transmission|Transport|Transfer|Tunneling
+TTFT|Token|Text|Transmission|Timestamp
+TURN|Relays|Routers|Resolvers|Repeaters
+UDP|User|Universal|Unified|Unicast
+UUID|Universally|Uniformly|Uniquely|Unconditionally
+WebRTC|Communication|Control|Connection|Coordination
+WS|WebSocket|WebService|WebSession|WebStream
+WSS|Secure|Security|Secrecy|Signed`.split('\n').map(row=>{
+ const [id,word,...alternatives]=row.split('|');
+ const {full}=byId[id], at=full.indexOf(word);
+ const options=[full,...alternatives.map(other=>full.slice(0,at)+other+full.slice(at+word.length))];
+ return [id,{word,options}];
+}));
+const comparisonGroups=[
+ {id:'secure-security',title:'Secure / Security / Secrecy',
+  note:'HTTPS의 Secure는 「안전한」, TLS의 Security는 「보안」, PFS의 Secrecy는 「비밀 유지」야. “HTTPS 안전한! TLS 보안! PFS 옛날 비밀!”이라고 외워 봐. PFS는 장기 개인키가 나중에 유출돼도 과거 세션의 내용을 보호하는 성질이야.',
+  entries:[
+   ['HTTPS','Secure','HTTP 뒤에 보안이 적용됐다는 뜻을 붙여.'],
+   ['SSL','Secure','Sockets Layer 앞을 꾸며. 복수형 Sockets도 같이 기억해.'],
+   ['SHA','Secure','Hash Algorithm 앞을 꾸며.'],
+   ['WSS','Secure','WebSocket 뒤에 붙어 보안 연결임을 나타내.'],
+   ['TLS','Security','Transport Layer에서 제공하는 보안을 뜻해.'],
+   ['HSTS','Security','HTTP Strict Transport 뒤에 오는 보안 명사야.'],
+   ['CSP','Security','콘텐츠 보안 정책이야. Policy 앞에 와.'],
+   ['PFS','Secrecy','Perfect Forward 뒤에 「비밀 유지」라는 뜻의 명사를 붙여. 과거 통신의 비밀을 떠올려 봐.'],
+   ['IDOR','Insecure','Direct Object Reference가 안전하지 않다는 뜻이야.']
+ ]},
+ {id:'authentication-family',title:'Authentication / Authorization / Accounting',
+  note:'로그인할 때 비밀번호로 계정 주인인지 확인하는 건 Authentication(인증), 로그인한 뒤 관리자 페이지에 들어갈 권한이 있는지 확인하는 건 Authorization(인가)이야.',
+  entries:[
+   ['AuthN','Authentication','누구인지 확인하는 인증이야.'],
+   ['AuthZ','Authorization','무엇을 할 수 있는지 정하는 인가야.'],
+   ['AAA','Accounting','인증하고 권한을 정한 뒤, 사용 내역을 기록해.'],
+   ['MFA','Authentication','여러 요소로 사용자가 누구인지 확인해.'],
+   ['OAuth','Authorization','다른 앱에 제한된 접근 권한을 위임해.']
+ ]},
+ {id:'encrypt-crypto',title:'Encryption / Cryptography / Signature',entries:[
+   ['AES','Encryption','내용을 읽기 어렵게 바꾸는 암호화 표준이야.'],
+   ['ECC','Cryptography','타원곡선을 이용하는 암호 기술이야.'],
+   ['ECDSA','Signature','타원곡선을 이용한 전자서명 알고리즘이야.'],
+   ['JWE','Encryption','데이터 내용을 암호화하는 형식이야.'],
+   ['JWS','Signature','서명이나 MAC으로 내용을 검증하는 형식이야.']
+ ]},
+ {id:'origin-site',title:'Origin / Site · Same / Cross',entries:[
+   ['SOP','Same-Origin','브라우저의 동일 출처 정책이야.'],
+   ['CORS','Cross-Origin','다른 출처 사이의 리소스 공유야.'],
+   ['CSRF','Cross-Site','다른 사이트에서 사용자가 의도하지 않은 요청을 보내게 하는 공격이야.'],
+   ['XSS','Cross-Site','약어 첫 글자는 X지만 풀네임은 Cross-Site로 시작해.']
+ ]},
+ {id:'session-state-status',title:'Session / State / Status',entries:[
+   ['sid','Session','로그인이나 접속 세션을 구별하는 ID야.'],
+   ['SDP','Session','미디어 통신 세션의 연결 정보를 기술해.'],
+   ['REST','State','표현을 통해 전달하는 건 자원의 상태야.'],
+   ['OCSP','Status','인증서가 폐기됐는지 온라인에서 상태를 조회해.']
+ ]},
+ {id:'standard-specification',title:'Standard / Specification / Standardization',entries:[
+   ['AES','Standard','암호화 알고리즘의 표준이야.'],
+   ['OAS','Specification','API 경로와 요청·응답 형식을 적는 명세야.'],
+   ['ISO','Standardization','국제표준화기구에서 표준화는 Standardization이야.']
+ ]},
+ {id:'server-family',title:'Server-Sent / Server-Side / Server Gateway',entries:[
+   ['SSE','Server-Sent','서버가 보내는 이벤트라는 뜻이야.'],
+   ['SSR','Server-Side','렌더링이 이루어지는 쪽은 서버야.'],
+   ['ASGI','Server Gateway','비동기 웹 서버와 앱을 이어 주는 인터페이스야.']
+ ]},
+ {id:'control-communication',title:'Control / Communication',entries:[
+   ['TCP','Control','데이터 전송을 제어하는 규약이야.'],
+   ['ACL','Control','접근을 제어하는 목록이야.'],
+   ['RTC','Communication','실시간으로 음성·영상 등을 주고받는 통신이야.'],
+   ['WebRTC','Communication','브라우저에서 실시간으로 주고받는 통신이야.']
+ ]},
+ {id:'datagram-data',title:'Datagram / Data',entries:[
+   ['UDP','Datagram','연결 설정 없이 데이터그램을 보내는 전송 규약이야.'],
+   ['DTLS','Datagram','데이터그램 전송에 보안을 적용해.'],
+   ['AEAD','Data','Associated 뒤에 오는 연관 데이터야.']
+ ]},
+ {id:'traversal',title:'STUN · TURN · NAT',entries:[
+   ['STUN','Utilities','NAT 밖에서 내 주소와 포트가 어떻게 보이는지 확인해.'],
+   ['TURN','Using Relays','직접 연결하기 어려우면 중계 서버를 이용해.'],
+   ['NAT','Translation','네트워크 주소를 변환해.']
+ ]},
+ {id:'unique-identifier',title:'Globally / Universally / Uniform',entries:[
+   ['GUID','Globally','Globally Unique Identifier에서 전역을 뜻해.'],
+   ['UUID','Universally','Universally Unique Identifier에서 범용을 뜻해.'],
+   ['URI','Uniform','Uniform Resource Identifier에서 첫 단어야.']
+ ]},
+ {id:'transfer-transport',title:'CH5 · Transfer / Transport / Transmission',
+  note:'HTTP·HTTPS·REST는 Transfer, TLS는 Transport, TCP는 Transmission. 셋 다 「전송」으로 번역되기도 하니, 아래 단어 뜻과 풀네임을 함께 연결해 봐.',
+  vocabulary:'Transfer Transport Transmission Transportation',
+  entries:[
+   ['HTTP','Transfer','웹 요청과 응답을 주고받아. HTTP의 두 번째 T는 Transfer야.'],
+   ['HTTPS','Transfer','HTTP에 Secure가 붙어도 Transfer는 그대로야.'],
+   ['REST','Transfer','REST의 마지막 T는 상태 표현을 주고받는 Transfer야.'],
+   ['TLS','Transport','보안으로 보호하는 전송 계층. Layer 앞에는 Transport가 와.'],
+   ['TCP','Transmission','제어하는 대상은 데이터 전송. Control 앞에는 Transmission이 와.']
+ ]},
+ {id:'identifier-locator-interface',title:'CH5 · Identifier / Locator / Interface',entries:[
+   ['URI','Identifier','어떤 자원인지 식별'],['URL','Locator','자원에 접근할 위치와 방법'],
+   ['API','Interface','프로그램끼리 기능을 요청하는 접점'],
+   ['UI','Interface','사용자가 프로그램과 상호작용하는 접점']
+ ]},
+ {id:'application-programming',title:'CH5 · Application / Programming / Specification',entries:[
+   ['API','Application Programming','다른 프로그램의 기능을 호출하는 인터페이스'],
+   ['SPA','Application','하나의 페이지에서 동작하는 애플리케이션'],
+   ['OAS','Specification','API가 어떤 요청을 받고 어떤 응답을 주는지 적은 명세']
+ ]},
+ {id:'markup-notation',title:'CH5 · Markup / Notation',entries:[
+   ['HTML','Markup','웹페이지의 구조를 태그로 표시'],['XML','Markup','데이터 구조를 태그로 표시'],
+   ['JSON','Notation','객체 등의 데이터를 표기하는 형식'],
+   ['YAML',"Ain't Markup Language",'이름에 Markup이 들어가는 위치까지 기억해 봐.']
+ ]},
+ {id:'uri-url',title:'URI · URL',entries:[
+   ['URI','Identifier','어떤 자원인지 식별'],['URL','Locator','자원에 접근할 위치와 방법']
+ ]},
+ {id:'json-web',title:'JWE · JWS · JWT',entries:[
+   ['JWE','Encryption','내용을 암호화'],['JWS','Signature','서명이나 MAC으로 검증'],['JWT','Token','클레임을 담는 토큰']
+ ]},
+ {id:'tls',title:'TLS · DTLS · mTLS',entries:[
+   ['TLS','Transport Layer Security','전송 계층 보안'],['DTLS','Datagram','데이터그램 통신의 보안'],['mTLS','Mutual','클라이언트와 서버를 상호 인증']
+ ]},
+ {id:'one-time',title:'OTP · TOTP',entries:[
+   ['OTP','One-Time Password','한 번만 쓰는 비밀번호'],['TOTP','Time-based','시간을 기준으로 바뀌는 OTP']
+ ]},
+ {id:'access',title:'RBAC · ABAC',entries:[
+   ['RBAC','Role','학생·관리자 같은 역할 기준'],['ABAC','Attribute','사용자·자원 등의 속성 기준']
+ ]},
+ {id:'certificate-names',title:'SNI · SAN',entries:[
+   ['SNI','Server Name Indication','클라이언트가 TLS 연결에서 원하는 서버 이름을 알림'],
+   ['SAN','Subject Alternative Name','인증서에 들어 있는 유효한 이름을 확인']
+ ]},
+ {id:'rendering',title:'SPA · SSR',entries:[
+   ['SPA','Single Page Application','한 페이지에서 필요한 부분을 갱신'],['SSR','Server-Side Rendering','서버에서 HTML을 만들어 보냄']
+ ]},
+ {id:'mcu',title:'MCU · 문맥별 풀네임',entries:[
+   ['MCU','Microcontroller','센서·모터 등을 제어하는 칩','임베디드',0],
+   ['MCU','Multipoint Control','여러 참가자의 미디어를 합성','영상회의',1]
+ ]}
+];
+const labels=['연상','단어 채우기','풀네임 쓰기','복습'];
+const deck=terms.flatMap((term,i)=>[
+ {term,stage:0},{term,stage:1},{term,stage:2},...(i?[{term:terms[i-1],stage:3}]:[])
+]);
+deck.push({term:terms.at(-1),stage:3});
+function stepKey({term,stage}){return `${term.id}:${stage}`;}
+const stepIndexes=new Map(deck.map((step,index)=>[stepKey(step),index]));
+// The original HTML backup used numeric positions in this fixed order.
+const originalOrder=['OTP','TOTP','SSO','MQTT','QoS','LWT','MFA','TLS','SSE','BLE'];
+const originalSteps=originalOrder.flatMap((id,index)=>[
+ `${id}:0`,`${id}:1`,`${id}:2`,...(index?[`${originalOrder[index-1]}:3`]:[])
+]);
+originalSteps.push('BLE:3');
+
+const storageKey='nw-abbreviation-trainer-state-v1';
+function freshOx(){return {mode:'study',filter:'all',viewMode:'card',cardId:1,cardScope:'review',cardRatings:{},count:10,attempt:null};}
+function empty(){return {version:1,screen:'home',cursor:stepIndexes.get(basicOrder[0]+':0'),learnWeeks:[...chapterWeeks],learnMode:'steps',comparisonGroup:comparisonGroups[0].id,comparisonFavorites:[],learnStages:[...learningStages],orderMode:'basic',learnOrder:basicOrder,examCount:'20',examWeeks:[...chapterWeeks],records:{},drafts:{},blankPositions:{},choice:{onlyWrong:false,showErrors:false,wrong:{},round:null,history:{}},exam:null,ox:freshOx()};}
+function restore(data){
+ if(!data||data.version!==1||!['home','learn','index','compare','exam','results','done','ox'].includes(data.screen)){
+   throw new Error('알 수 없는 기록 파일이에요.');
+ }
+ if(!data.records||!data.drafts||typeof data.records!=='object'||typeof data.drafts!=='object')throw new Error('학습 기록이 빠졌어요.');
+ if(data.exam&&(!Array.isArray(data.exam.order)||!data.exam.order.length||
+   !data.exam.order.every(id=>Object.hasOwn(byId,id))||!Array.isArray(data.exam.answers)||
+   !Number.isInteger(data.exam.index)||!data.exam.order[data.exam.index]))throw new Error('시험 기록을 읽을 수 없어요.');
+ if(['exam','results'].includes(data.screen)&&!data.exam)throw new Error('시험 기록이 빠졌어요.');
+ if(data.learnMode==='compare'){
+   if(data.screen==='learn')data.screen='compare';
+   data.learnMode='steps';
+ }
+ data.cursor=stepIndexes.get(data.stepId??originalSteps[data.cursor])??0;
+ data.stepId=stepKey(deck[data.cursor]);
+ data.drafts=Object.fromEntries(Object.entries(data.drafts).flatMap(([id,draft])=>{
+   const key=/^\d+$/.test(id)?originalSteps[Number(id)]:id;
+   return stepIndexes.has(key)&&draft&&typeof draft==='object'?[[key,draft]]:[];
+ }));
+ data.learnWeeks=Array.isArray(data.learnWeeks)?chapterWeeks.filter(week=>data.learnWeeks.includes(week)):[...chapterWeeks];
+ const order=Array.isArray(data.learnOrder)?data.learnOrder.filter(id=>Object.hasOwn(byId,id)):[];
+ const {singleStage,...saved}=data;
+ const learnStages=Array.isArray(data.learnStages)
+   ?learningStages.filter(stage=>data.learnStages.includes(stage))
+   :['0','1','2'].includes(String(singleStage))?[Number(singleStage)]:[...learningStages];
+ const blankPositions=Object.fromEntries(Object.entries(data.blankPositions??{}).filter(
+   ([id,position])=>Object.hasOwn(byId,id)&&Number.isSafeInteger(position)&&position>=0
+ ));
+ const examWeeks=Array.isArray(data.examWeeks)?chapterWeeks.filter(week=>data.examWeeks.includes(week)):[...chapterWeeks];
+ const comparisonFavorites=Array.isArray(data.comparisonFavorites)
+   ?[...new Set(data.comparisonFavorites)].filter(id=>comparisonGroups.some(group=>group.id===id))
+   :[];
+ const choice=restoreChoice(data.choice);
+ return {...empty(),...saved,learnStages,learnOrder:[...new Set([...order,...basicOrder])],comparisonFavorites,blankPositions,choice,examWeeks,ox:restoreOx(data.ox)};
+}
+function restoreChoice(saved){
+ const wrong=Object.fromEntries(Object.entries(saved?.wrong??{}).filter(
+   ([id,answer])=>choiceQuestions.get(id)?.options.slice(1).includes(answer)
+ ));
+ const history=Object.fromEntries(Object.entries(saved?.history??{}).flatMap(([id,question])=>{
+   const restored=restoreChoiceQuestion(question);
+   return restored?.id===id?[[id,restored]]:[];
+ }));
+ return {onlyWrong:saved?.onlyWrong===true,showErrors:saved?.showErrors===true,wrong,
+   round:restoreChoiceQuestion(saved?.round),history};
+}
+function restoreChoiceQuestion(question){
+ const options=choiceQuestions.get(question?.id)?.options;
+ if(!options||!Array.isArray(question.options)||question.options.length!==4||
+   new Set(question.options).size!==4||!question.options.every(option=>options.includes(option)))return null;
+ return {id:question.id,options:question.options,selected:options.includes(question.selected)?question.selected:null,done:question.done===true};
+}
+let state=empty(),storage=true,timer,onlyWrong=false;
+try{
+ const raw=localStorage.getItem(storageKey);
+ if(raw)state=restore(JSON.parse(raw));
+ else{
+   const old=JSON.parse(localStorage.getItem('nw-abbreviation-first-tries-v2')||'null');
+   if(old?.records)state.records=old.records;
+   if(Number.isInteger(old?.cursor)&&deck[old.cursor]){
+     state.cursor=old.cursor;
+     if(Object.keys(state.records).length)state.screen='learn';
+   }
+ }
+}catch{storage=false;}
+function save(){
+ state.stepId=stepKey(deck[state.cursor]);
+ try{localStorage.setItem(storageKey,JSON.stringify(state));storage=true;}
+ catch{storage=false;}
+}
+function stats(term){
+ return state.records[term.id]??={first:null,right:0,wrong:0,seen:false,done:false};
+}
+function firstSubmit(result,record){
+ if(typeof record.first==='boolean')return false;
+ record.first=result;
+ record.latestFirst=result;
+ const key=result?'right':'wrong';
+ record[key]=(record[key]??0)+1;
+ return true;
+}
+const view=document.getElementById('view'),tabs=document.getElementById('tabs'),toast=document.getElementById('toast');
+let previous,next,activeForm,rateOxCard;
+function el(tag,text='',className=''){
+ const node=document.createElement(tag);
+ node.className=className;
+ node.textContent=text;
+ return node;
+}
+function button(text,action,className='btn'){
+ const node=el('button',text,className);
+ node.type='button';
+ node.addEventListener('click',action);
+ return node;
+}
+function open(screen,focus=false){state.screen=screen;save();render(focus);}
+function go(index){
+ if(!deck[index])return;
+ state.cursor=index;
+ open('learn',true);
+}
+function scopedTerms(){
+ const ids=new Set(state.learnWeeks.flatMap(week=>appendix[week]));
+ return (state.orderMode==='shuffle'?state.learnOrder:[...ids]).filter(id=>ids.has(id));
+}
+function scopedSteps(){
+ const ids=scopedTerms();
+ const stages=state.learnMode==='direct'?[2]:state.learnStages;
+ const includeReview=stages.length===learningStages.length;
+ const keys=ids.flatMap((id,i)=>[
+   ...stages.map(stage=>id+':'+stage),
+   ...(includeReview&&i?[ids[i-1]+':3']:[])
+ ]);
+ if(includeReview&&ids.length)keys.push(ids.at(-1)+':3');
+ return keys.map(key=>stepIndexes.get(key));
+}
+function shuffled(ids,previous=ids){
+ const result=[...ids];
+ for(let i=result.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [result[i],result[j]]=[result[j],result[i]];
+ }
+ if(result.length>1&&result[0]===previous[0])result.push(result.shift());
+ return result;
+}
+function reshuffle(ids=scopedTerms()){
+ state.learnOrder=[...shuffled(ids),...basicOrder.filter(id=>!ids.includes(id))];
+}
+function restartLearning(){
+ const ids=scopedTerms();
+ if(state.orderMode==='shuffle')reshuffle(ids);
+ for(const id of ids){
+   const term=byId[id];
+   stats(term).first=null;
+   advanceBlank(term);
+   for(const stage of [1,2,3])delete state.drafts[stepKey({term,stage})];
+ }
+ const first=scopedSteps()[0];
+ if(first===undefined)open('learn');else go(first);
+}
+function radioGroup(title,name,choices,current,onChange){
+ const field=el('fieldset','','scope'),options=el('div','','row');
+ field.append(el('legend',title));
+ for(const [id,text] of choices){
+   const label=el('label'),input=el('input');
+   Object.assign(input,{type:'radio',name,id:name+'-'+id,checked:id===current});
+   input.addEventListener('change',()=>{
+     onChange(id);save();render();document.getElementById(input.id)?.focus({preventScroll:true});
+   });
+   label.append(input,text);options.append(label);
+ }
+ field.append(options);return field;
+}
+function stageChoices(){
+ const field=el('fieldset','','scope'),options=el('div','','row');
+ field.append(el('legend','볼 단계 · 여러 개 선택 가능'));
+ for(const [stage,text] of [[null,'전체'],[0,'1단계 · 연상'],[1,'2단계 · 빈칸'],[2,'3단계 · 풀네임']]){
+   const label=el('label'),input=el('input');
+   input.type='checkbox';
+   input.id=stage===null?'stage-all':'stage-'+stage;
+   input.checked=stage===null?state.learnStages.length===learningStages.length:state.learnStages.includes(stage);
+   if(stage===null)input.indeterminate=state.learnStages.length>0&&!input.checked;
+   input.addEventListener('change',()=>{
+     state.learnStages=stage===null
+       ?(input.checked?[...learningStages]:[])
+       :learningStages.filter(item=>item===stage?input.checked:state.learnStages.includes(item));
+     save();
+     render();
+     document.getElementById(input.id)?.focus({preventScroll:true});
+   });
+   label.append(input,text);
+   options.append(label);
+ }
+ field.append(options);
+ return field;
+}
+function weekChoices(title,prefix,selection,onChange){
+ const field=el('fieldset','','scope');
+ field.append(el('legend',title));
+ const options=el('div','','row');
+ for(const week of chapterWeeks){
+   const label=el('label'),input=el('input');
+   input.type='checkbox';
+   input.checked=selection.includes(week);
+   input.addEventListener('change',()=>{
+     onChange(chapterWeeks.filter(item=>item===week?input.checked:selection.includes(item)));
+     save();
+     render();
+     document.getElementById(input.id)?.focus({preventScroll:true});
+   });
+   input.id=`${prefix}-${week}`;
+   label.append(input,`Week ${week} · ${appendix[week].length}개`);
+   options.append(label);
+ }
+ field.append(options);
+ return field;
+}
+function learningScope(){
+ const box=el('details','','panel settings');
+ box.open=state.settingsOpen??true;
+ box.addEventListener('toggle',()=>{if(state.settingsOpen!==box.open){state.settingsOpen=box.open;save();}});
+ box.append(el('summary',`연습 설정 · ${scopedTerms().length}개`),
+   radioGroup('학습 방식','mode',[['steps','단계별 학습'],['direct','풀네임만 쓰기'],['choice','4지선다 · 풀네임 구별']],state.learnMode,id=>{state.learnMode=id;}));
+ box.append(weekChoices('연습 범위','scope',state.learnWeeks,weeks=>{state.learnWeeks=weeks;clearChoiceRound();}));
+ if(state.learnMode==='steps'){
+   box.append(stageChoices());
+ }
+ box.append(radioGroup('문제 순서','order',[['basic','기본 순서'],['shuffle','순서 섞기']],state.orderMode,id=>{
+   const previous=scopedTerms();
+   state.orderMode=id;
+   if(id==='shuffle')reshuffle(previous);
+   if(state.learnMode==='choice')clearChoiceRound();
+   else state.cursor=scopedSteps()[0]??state.cursor;
+ }));
+ const shuffleCount=state.learnMode==='choice'?scopedChoiceTerms().length:
+   scopedSteps().length?scopedTerms().length:0;
+ if(state.orderMode==='shuffle'&&shuffleCount>1){
+   box.append(button('다시 섞기',()=>{
+     reshuffle();
+     if(state.learnMode==='choice'){clearChoiceRound();openChoiceQuestion(scopedChoiceTerms()[0]);}
+     else go(scopedSteps()[0]);
+   },'btn space'));
+ }
+ box.append(backupControls());
+ return box;
+}
+function flash(text){
+ clearTimeout(timer);
+ toast.textContent=text;
+ timer=setTimeout(()=>{toast.textContent='';},3200);
+}
+function exportProgress(){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+ const link=el('a');
+ link.href=url;
+ link.download='Network_Abbreviation_Progress.json';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function backupControls(){
+ const row=el('div','','row space');
+ const picker=el('input');
+ picker.type='file';
+ picker.accept='.json,application/json';
+ picker.hidden=true;
+ picker.addEventListener('change',async()=>{
+   const file=picker.files[0];
+   if(!file)return;
+   try{
+     const backup=restore(JSON.parse(await file.text()));
+     if(JSON.stringify(state)!==JSON.stringify(empty())&&!confirm('현재 기록을 백업 파일의 기록으로 바꿀까요?'))return;
+     state=backup;
+     save();
+     render();
+     flash('백업 기록을 불러왔어.');
+   }catch{flash('기록을 읽을 수 없어. 약어 트레이닝의 백업 JSON을 선택해 줘.');}
+   finally{picker.value='';}
+ });
+ row.append(button('기록 백업',exportProgress),button('백업 불러오기',()=>picker.click()),picker);
+ if(!storage)row.append(el('span','자동 저장을 사용할 수 없어. 닫기 전에 기록을 백업해 줘.','dim'));
+ return row;
+}
+function tokens(value){return value.toLowerCase().replace(/[’‘]/g,"'").trim().split(/[\s,·()\/\u002d\u2010-\u2015]+/u).filter(Boolean);}
+function grade(value,expected){
+ const actual=tokens(value),target=tokens(expected);
+ const correct=actual.length===target.length&&actual.every((word,i)=>word===target[i]);
+ const index=target.findIndex((word,i)=>word!==actual[i]);
+ return {answer:value,correct,position:index<0?target.length+1:index+1,extra:index<0&&actual.length>target.length};
+}
+function positionHint(result){
+ if(!result)return '한국어 뜻과 약어 글자를 연결해 봐.';
+ return result.extra?'풀네임 끝에 불필요한 단어가 들어갔어.':`${result.position}번째 단어부터 철자나 순서를 확인해 봐.`;
+}
+let activeSpeech=null;
+function finishSpeech(){
+ if(!activeSpeech)return;
+ const {control,label}=activeSpeech;
+ activeSpeech=null;
+ control.textContent=label;
+ control.setAttribute('aria-pressed','false');
+}
+function stopSpeech(){
+ if(!activeSpeech)return;
+ finishSpeech();
+ window.speechSynthesis.cancel();
+}
+function readSpeech(text,control,language,label){
+ const synth=window.speechSynthesis;
+ if(!synth||typeof window.SpeechSynthesisUtterance!=='function'){
+   flash('이 브라우저에서는 음성 읽기를 사용할 수 없어.');
+   return;
+ }
+ const wasPlaying=activeSpeech?.control===control;
+ stopSpeech();
+ if(wasPlaying)return;
+ const utterance=new window.SpeechSynthesisUtterance(text);
+ utterance.lang=language;
+ utterance.rate=0.9;
+ const base=language.split('-')[0];
+ const voices=synth.getVoices().filter(voice=>voice.lang.toLowerCase().split(/[-_]/)[0]===base);
+ const preferred=item=>item.lang.toLowerCase()===language.toLowerCase();
+ const voice=voices.find(item=>item.localService&&preferred(item))
+   ??voices.find(item=>item.localService)
+   ??voices.find(preferred)
+   ??voices[0];
+ if(voice){utterance.voice=voice;utterance.lang=voice.lang;}
+ activeSpeech={control,utterance,label};
+ control.textContent='■ 듣기 중지';
+ control.setAttribute('aria-pressed','true');
+ utterance.onend=()=>{if(activeSpeech?.utterance===utterance)finishSpeech();};
+ utterance.onerror=()=>{
+   if(activeSpeech?.utterance!==utterance)return;
+   finishSpeech();
+   flash('음성을 재생할 수 없어. 브라우저 음성 설정을 확인해 줘.');
+ };
+ try{synth.speak(utterance);}
+ catch{utterance.onerror();}
+}
+function speechButton(label,text,language,description){
+ const listen=button(label,()=>readSpeech(text(),listen,language,label),'btn listen');
+ listen.setAttribute('aria-label',description);
+ listen.setAttribute('aria-keyshortcuts','Backslash');
+ listen.setAttribute('aria-pressed','false');
+ return listen;
+}
+const abbreviationParts={
+ '2FA':['Two','F','A'], '6LoWPAN':['6','Lo','W','P','A','N'], AuthN:['Auth','n'], AuthZ:['Auth','z'],
+ CoAP:['Co','A','P'], DB:['D','b'], ES256:['E','S','256'],
+ FIDO:['F','ID','O'], GATT:['G','Att'], GUID:['G','U','ID'],
+ HS256:['H','S','256'], LoRaWAN:['Lo','Ra','W','A','N'], MCU:['M','c','U'],
+ 'NB-IoT':['N','b','I','o','T'], OAuth:['O','Auth'], OIDC:['O','ID','C'], P2P:['P','to','P'],
+ REST:['Re','S','T'], RS256:['R','S','256'], sid:['S','ID'], SQLi:['SQL','I'],
+ UUID:['U','U','ID'], WebAuthn:['Web','Auth','n'], WebRTC:['Web','R','T','C'],
+ XHR:['XML','H','R'], XML:['X','M','L'], XSS:['Cross','S','S']
+};
+function highlightAbbreviation(node,id,full){
+ const letters=id.toLowerCase().match(/[a-z0-9]/g)??[];
+ let ranges=[];
+ for(const {index} of full.matchAll(/(?<![A-Za-z0-9])(?=[A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/g)){
+   if(full[index].toLowerCase()===letters[ranges.length])ranges.push([index,index+1]);
+ }
+ if(ranges.length!==letters.length){
+   const parts=abbreviationParts[id];
+   if(!parts)return;
+   ranges=[];
+   const lower=full.toLowerCase();
+   let offset=0;
+   for(const part of parts){
+     const exact=full.indexOf(part,offset);
+     const index=exact<0?lower.indexOf(part.toLowerCase(),offset):exact;
+     if(index<0)return;
+     offset=index+part.length;
+     ranges.push([index,offset]);
+   }
+ }
+ node.replaceChildren();
+ let start=0;
+ for(const [from,to] of ranges){
+   node.append(full.slice(start,from),el('span',full.slice(from,to),'abbreviation-letter'));
+   start=to;
+ }
+ node.append(full.slice(start));
+}
+function englishRows(term){
+ return (term.forms??[term.full]).map(text=>{
+   const row=el('div','','row spoken-term'),english=el('strong',text,'answer-english');
+   english.lang='en';
+   highlightAbbreviation(english,term.id,text);
+   const listen=speechButton('🔊 영어 듣기',()=>text,'en-US',text+' 영어 발음 재생 또는 중지');
+   row.append(english,listen);
+   return row;
+ });
+}
+const wordGlossary=new Map(`Transfer|한쪽에서 다른 쪽으로 전달·이전
+Transport|다른 곳으로 실어 나름·운반
+Transmission|신호나 데이터를 보내는 과정·송신
+Transportation|교통·운송
+Secure|안전한·보안이 적용된
+Security|보안·안전
+Insecure|안전하지 않은
+Hypertext|링크로 연결되는 텍스트
+Protocol|통신 규약
+Representational|표현의
+State|상태
+Layer|계층
+Control|제어
+Authentication|신원 확인·인증
+Authorization|권한 부여·인가
+Accounting|사용 내역 기록
+Authenticated|인증된
+Encryption|암호화
+Cryptography|암호 기술·암호학
+Signature|서명
+Hash|입력에서 만든 요약값
+Algorithm|알고리즘·처리 절차
+Identifier|대상을 구별하는 식별자
+Locator|위치를 알려 주는 지정자
+Interface|서로 연결되는 접점
+Application|응용 프로그램
+Programming|프로그래밍
+Specification|명세
+Standard|표준
+Standardization|표준화
+Uniform|통일된
+Resource|자원
+User|사용자
+Server|서버
+Gateway|서로 다른 시스템을 잇는 관문
+Asynchronous|비동기
+Server-Sent|서버가 보낸
+Server-Side|서버 측의
+Single|하나의
+Page|페이지
+Events|이벤트
+Rendering|화면으로 그려 내기
+Markup|내용의 구조를 표시하는 표기
+Notation|표기법
+Language|언어
+Extensible|확장할 수 있는
+Ain't|여기서는 is not의 구어 표현
+Object|객체
+Mapping|대응 관계를 연결함
+Relational|관계형의
+Structured|구조화된
+Query|질의
+Request|요청
+Call|호출
+Procedure|프로시저·실행 절차
+Remote|원격의
+Maturity|성숙도
+Model|모델
+Open|공개된·개방형
+Connect|연결하다
+Description|설명·기술
+Domain|도메인
+Name|이름
+System|시스템
+Location|위치
+Origin|출처
+Site|사이트
+Same-Origin|동일 출처
+Cross-Origin|교차 출처
+Cross-Site|교차 사이트
+Sharing|공유
+Policy|정책
+Forgery|위조
+Scripting|스크립트 작성·실행
+Injection|삽입
+Session|통신이나 접속의 한 세션
+Status|현재 상태
+Round-Trip|왕복
+Time|시간
+Time-based|시간을 기준으로 하는
+One-Time|한 번만 쓰는
+Password|비밀번호
+Sign-On|로그인
+Factor|요소
+Multi-Factor|여러 요소를 사용하는
+Two-Factor|두 요소를 사용하는
+Access|접근
+Attribute|속성
+Role|역할
+Attribute-Based|속성에 기반한
+Role-Based|역할에 기반한
+List|목록
+Token|토큰·정보나 권한을 담은 값
+Message|메시지
+Queuing|큐에 넣어 차례를 기다리게 함
+Telemetry|원격 측정
+Delivery|전달
+Content|콘텐츠
+Network|네트워크
+Data|데이터
+Datagram|독립적으로 전송되는 데이터 단위
+Associated|연관된
+Stream|데이터의 흐름
+Communication|통신
+Connectivity|연결성
+Establishment|수립·설정
+Real-Time|실시간
+WebSocket|웹소켓
+Quality|품질
+Service|서비스
+Denial|거부
+Address|주소
+Translation|변환
+Traversal|통과
+Utilities|도구
+Using|이용하여
+Relays|중계 장치
+Globally|전역적으로
+Universally|범용으로
+Unique|고유한
+Forward|순방향
+Secrecy|비밀성
+Derivation|유도
+Function|함수
+Key|키
+Certificate|인증서
+Authority|권한을 가진 기관
+Alternative|대체
+Subject|주체
+Indication|표시
+Revocation|폐기·취소
+Elliptic|타원형의
+Curve|곡선
+Digital|디지털
+Ephemeral|일시적인
+Mutual|상호
+Sockets|소켓의 복수형
+Strict|엄격한
+Direct|직접적인
+Reference|참조
+Constrained|자원이 제한된
+Narrowband|협대역
+Bluetooth|블루투스
+Low|낮은
+Energy|에너지
+Generic|일반적인
+Profile|프로파일·기능 규격
+Microcontroller|제어용 마이크로칩
+Multipoint|여러 지점의
+Unit|장치·단위
+Selective|선택적인
+Forwarding|전달
+Load|부하
+Balancer|균형을 맞추는 장치
+Large|대규모인
+Plain|기본의·꾸밈없는
+Extensions|확장 기능
+Worldwide|전 세계의
+Project|프로젝트
+Practice|실무 관행
+Comments|의견·논평
+Proof|증명
+Code|코드
+Exchange|교환
+Infrastructure|기반 구조
+Web|웹
+Internet|인터넷
+Things|사물
+Public|공개
+Advanced|고급
+First|첫 번째
+Last|마지막
+Will|유언
+Testament|유언장
+Long|긴
+Range|범위
+Wireless|무선
+Wide|넓은
+Area|영역
+Personal|개인용
+Machines|기기
+Evolution|진화·발전`.split('\n').map(line=>{
+ const [word,meaning]=line.split('|');
+ return [word.toLowerCase(),meaning];
+}));
+function wordNotes(text,heading=''){
+ const pairs=new Map();
+ for(const [word] of text.matchAll(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu)){
+   const key=word.toLowerCase(),meaning=wordGlossary.get(key);
+   if(meaning&&!pairs.has(key))pairs.set(key,{word,meaning});
+ }
+ if(!pairs.size)return null;
+ const box=el('div','','word-notes');
+ if(heading)box.append(el('p',heading,'dim'));
+ const list=el('ul');
+ for(const {word,meaning} of pairs.values()){
+   const item=el('li'),term=el('strong',word);term.lang='en';
+   item.append(term,' · '+meaning);list.append(item);
+ }
+ box.append(list);
+ return box;
+}
+function appendTermWords(box,term){
+ const notes=wordNotes((term.forms??[term.full]).join(' '),'핵심 단어 뜻');
+ if(notes)box.append(notes);
+}
+function answerDetails(term){
+ const [korean,definition]=meanings[term.id];
+ const box=el('div','','note good');
+ box.append(...englishRows(term),el('p',korean,'answer-meaning'),el('p',definition,'answer-definition'));
+ appendTermWords(box,term);
+ return box;
+}
+function assistance(term,result,answer,stateView,onChange){
+ const wrap=el('div'),row=el('div','','row space'),content=el('div');
+ content.setAttribute('aria-live','polite');
+ const hint=button('힌트 보기',()=>toggle('hint'));
+ const reveal=button('정답 보기',()=>toggle('answer'));
+ function toggle(kind){stopSpeech();stateView.help=stateView.help===kind?'':kind;onChange();paint();}
+ function paint(){
+   const showHint=stateView.help==='hint',showAnswer=stateView.help==='answer';
+   hint.textContent=showHint?'힌트 닫기':'힌트 보기';
+   reveal.textContent=showAnswer?'정답 닫기':'정답 보기';
+   hint.setAttribute('aria-expanded',String(showHint));
+   reveal.setAttribute('aria-expanded',String(showAnswer));
+   content.replaceChildren();
+   if(showHint)content.append(el('div',`${term.hint} ${positionHint(result)}`,'note'));
+   if(showAnswer){
+     const note=answerDetails(term);
+     if(answer!==term.full)note.prepend(el('p',`빈칸 정답 · ${answer}`));
+     if(result?.answer)note.append(el('p',`내 답 · ${result.answer}`,'dim space'));
+     content.append(note);
+   }
+ }
+ row.append(hint,reveal);wrap.append(row,content);paint();
+ return wrap;
+}
+function track(title,value,max){
+ const head=el('div','','spread');
+ head.append(el('strong',title),el('span',`${value} / ${max}`,'dim'));
+ const bar=el('progress');bar.max=max;bar.value=value;bar.setAttribute('aria-label',title);
+ view.append(head,bar);
+}
+function termSource(term){
+ const weeks=chapterWeeks.filter(week=>appendix[week].includes(term.id));
+ const selection=state.screen==='learn'?state.learnWeeks:
+   ['exam','results'].includes(state.screen)?state.exam?.weeks:null;
+ const scoped=selection?weeks.filter(week=>selection.includes(week)):weeks;
+ return scoped.map(week=>`Week ${week} · 부록 ${appendixPages[week]}쪽`).join(' / ');
+}
+function heading(card,term,stage){
+ card.append(el('p',termSource(term),'dim'),
+   el('p',stage,'stage'),el('h1',term.id,'big'));
+}
+
+function blankChoices(term){
+ const original={text:term.blank,start:term.full.lastIndexOf(term.blank)};
+ const words=[...term.full.matchAll(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu)]
+   .map(word=>({text:word[0],start:word.index}));
+ if(original.start<0)return words;
+ return [original,...words.filter(word=>word.start!==original.start||word.text!==original.text)];
+}
+function blankIndex(term,choices){
+ return (state.blankPositions[term.id]??0)%choices.length;
+}
+function advanceBlank(term){
+ const choices=blankChoices(term);
+ if(choices.length>1)state.blankPositions[term.id]=(blankIndex(term,choices)+1)%choices.length;
+}
+function question(card,term,stage,testing=false){
+ const slot=stepKey({term,stage}),blank=stage===1,counted=stage===2&&!testing;
+ const exam=testing?state.exam:null;
+ const draft=testing?null:(state.drafts[slot]??={value:'',result:null,help:''});
+ let result=testing?exam.answers[exam.index]:draft.result;
+ const choices=blank?blankChoices(term):null;
+ const hiddenWord=choices?.[blankIndex(term,choices)];
+ const answer=hiddenWord?.text??term.full;
+ const form=el('form'),label=el('label',blank?'빈칸을 채워 봐.':'영어 풀네임을 써 봐.');
+ label.htmlFor='answer';
+ const input=el('input','',blank?'blank':'');
+ Object.assign(input,{id:'answer',type:'text',lang:'en',autocomplete:'off',spellcheck:false,autocapitalize:'off',maxLength:200});
+ input.value=testing?result?.answer??exam.draft:draft.value;
+ const line=el('div','','row');
+ if(hiddenWord)line.append(term.full.slice(0,hiddenWord.start),input,term.full.slice(hiddenWord.start+answer.length));
+ else line.append(input);
+ const actions=el('div','','row space'),submit=el('button','제출','btn primary');
+ submit.type='submit';actions.append(submit);
+ const feedback=el('div','','feedback'),help=el('div'),summary=el('p','','dim');
+ feedback.setAttribute('role','status');
+ const reset=button('새 회차로 풀기',restartLearning);
+ reset.title='선택한 학습 범위 전체를 처음부터 다시 풀기';
+ if(!testing){
+   const resetStep=button('이 단계 초기화',()=>{
+     delete state.drafts[slot];
+     go(state.cursor);
+     flash('지금 단계의 답안을 비웠어.');
+   });
+   actions.append(resetStep);
+ }
+ if(counted||blank)actions.append(reset);
+ function paint(message){
+   stopSpeech();
+   feedback.className='feedback';
+   feedback.textContent=message||'';
+   help.replaceChildren();
+   if(result&&!message){
+     feedback.classList.add(result.correct?'good':'bad');
+     feedback.textContent=result.correct?'✓ 맞았어!':testing?'✕ 틀렸어.':'✕ 틀렸어. 이 자리에서 다시 풀어 봐.';
+     if(testing&&!result.correct){
+       const details=answerDetails(term);
+       details.prepend(el('p','정답','answer-meaning'));
+       help.append(details);
+     }
+   }
+   if(!testing&&!result?.correct&&(result||state.learnMode==='direct'&&stage===2)){
+     help.append(assistance(term,result,answer,draft,save));
+   }
+   if(result?.correct&&!testing&&!message)help.append(answerDetails(term));
+   if(testing&&result){input.readOnly=true;submit.disabled=true;}
+   if(counted||blank){
+     const attempted=blank?!!result:typeof stats(term).first==='boolean';
+     reset.hidden=!attempted;
+   }
+   if(counted){
+     const r=stats(term),attempted=typeof r.first==='boolean';
+     summary.textContent=attempted
+       ?`이번 회차 첫 답 ${r.first?'정답':'오답'} · 누적 정답 ${r.right??0}회 / 오답 ${r.wrong??0}회`
+       :'이번 회차의 첫 답만 누적돼.';
+   }
+ }
+ form.append(label,line,actions,feedback,help);
+ if(counted){summary.classList.add('space');form.append(summary);}
+ card.append(form);
+ activeForm=form;
+ paint();
+ input.addEventListener('input',()=>{
+   if(testing)exam.draft=input.value;
+   else draft.value=input.value;
+   save();
+ });
+ form.addEventListener('submit',event=>{
+   event.preventDefault();
+   if(testing&&result)return;
+   if(!tokens(input.value).length){paint('답을 먼저 써 봐.');return;}
+   const grades=(blank?[answer]:term.forms??[answer]).map(form=>grade(input.value,form));
+   result=grades.find(item=>item.correct)??grades.sort((a,b)=>b.position-a.position)[0];
+   if(testing){
+     exam.answers[exam.index]=result;
+     const link=document.getElementById('exam-next');
+     link.disabled=false;
+     link.focus({preventScroll:true});
+   }else{
+     draft.result=result;draft.value=input.value;draft.help='';
+     if(counted){
+       const r=stats(term);
+       const first=firstSubmit(result.correct,r);
+       if(result.correct)r.done=true;
+       const verdict=result.correct?'맞았어!':'틀렸어';
+       if(first)flash(`${verdict} · ${term.id} 첫 제출 · 정답 ${r.right??0}회 / 오답 ${r.wrong??0}회`);
+     }
+     input.focus({preventScroll:true});
+   }
+   save();paint();
+ });
+}
+
+function examPool(weeks){
+ return [...new Set(weeks.flatMap(week=>appendix[week]))];
+}
+function startExam(choices=null,weeks=state.examWeeks){
+ const pool=choices??examPool(weeks);
+ if(!pool.length)return;
+ const count=choices||state.examCount==='all'?pool.length:Number(state.examCount);
+ const order=shuffled(pool,state.exam?.order??pool).slice(0,count);
+ state.exam={order,index:0,answers:[],draft:'',complete:false,weeks:[...weeks]};
+ open('exam',true);
+}
+function advance(){
+ const exam=state.exam;
+ if(!exam.answers[exam.index])return;
+ if(exam.index===exam.order.length-1){exam.complete=true;open('results');return;}
+ exam.index++;exam.draft='';open('exam',true);
+}
+function home(){
+ const card=el('section','','hero'),copy=el('div','','hero-copy'),art=el('div','','art');
+ art.setAttribute('aria-hidden','true');
+ art.append(el('div','','ring'),el('span','A','tile'),el('span','T','tile'),el('span','?','tile'));
+ const actions=el('div','','row space');
+ const available=examPool(state.examWeeks).length;
+ const inProgress=state.exam&&!state.exam.complete;
+ if(inProgress)actions.append(button('시험 이어 풀기 →',()=>open('exam',true),'btn lime'));
+ const start=button(inProgress?'새 시험':'시험 시작 →',()=>startExam(),inProgress?'btn ghost':'btn lime');
+ start.disabled=!available;
+ actions.append(start);
+ const count=el('select');count.setAttribute('aria-label','시험 문제 수');
+ for(const value of [10,20,50].filter(value=>value<=available)){
+   const option=el('option',`${value}문제`);option.value=String(value);count.append(option);
+ }
+ const all=el('option',available?`전체 ${available}문제`:'출제 범위 없음');all.value='all';count.append(all);
+ count.disabled=!available;
+ count.value=Number(state.examCount)<=available?String(state.examCount):'all';
+ count.addEventListener('change',()=>{state.examCount=count.value;save();});
+ const label=el('label','문제 수');label.append(count);actions.prepend(label);
+ const scope=weekChoices('시험 범위','exam-scope',state.examWeeks,weeks=>{state.examWeeks=weeks;});
+ scope.classList.add('exam-scope');
+ copy.append(el('h1','약어 풀네임 시험'),scope,
+   el('p',available?`출제 가능 ${available}개 · 중복 제외`:'시험 범위를 하나 이상 골라 줘.','dim space'),actions);
+ if(!Object.values(state.records).some(record=>record.seen)&&!state.exam){
+   copy.append(el('p','기존 HTML에서 공부했다면 목차에서 백업을 불러올 수 있어.','dim space'));
+ }
+ card.append(art,copy);view.append(card);
+}
+function learn(){
+ view.append(learningScope());
+ if(state.learnMode==='choice'){choicePractice();return;}
+ const steps=scopedSteps();
+ if(!steps.length){
+   view.append(el('p',state.learnWeeks.length?'연습할 단계를 하나 이상 체크해 줘.':'연습할 챕터를 체크해 줘.','panel'));
+   return;
+ }
+ if(!steps.includes(state.cursor)){
+   const term=deck[state.cursor]?.term;
+   state.cursor=steps.find(index=>deck[index].term===term)??steps[0];
+   save();
+ }
+ const position=steps.indexOf(state.cursor);
+ const {term,stage}=deck[state.cursor],r=stats(term);
+ if(!r.seen){r.seen=true;save();}
+ track('학습 진도',position+1,steps.length);
+ const card=el('section','','panel lesson');
+ heading(card,term,state.learnMode==='direct'?'풀네임 쓰기':stage===3?labels[stage]:`${stage+1}단계 · ${labels[stage]}`);
+ if(stage===0){
+   const note=el('div','','note');
+   note.append(...englishRows(term));
+   appendTermWords(note,term);
+   card.append(el('p',term.scene),note,el('p',term.hint,'dim space'));
+ }
+ else question(card,term,stage);
+ previous=position>0?()=>go(steps[position-1]):null;
+ next=()=>position+1<steps.length?go(steps[position+1]):open('done');
+ const moves=el('div','','spread space'),back=button('↑ 이전',()=>previous?.());
+ back.disabled=position===0;
+ moves.append(back,button(position+1<steps.length?'↓ 다음':'↓ 학습 마치기',next,'btn primary'));
+ view.append(card,moves,el('p','Enter 제출 · ↑ ↓ 단계 이동 · ← → 커서 이동 · \\ 듣기','keys'));
+}
+function scopedChoiceTerms(){
+ const {onlyWrong,wrong}=state.choice;
+ return scopedTerms().filter(id=>!onlyWrong||Object.hasOwn(wrong,id));
+}
+function choiceRound(id){
+ return id?{id,options:shuffled(choiceQuestions.get(id).options,[]),selected:null,done:false}:null;
+}
+function clearChoiceRound(){
+ state.choice.round=null;
+ state.choice.history={};
+}
+function openChoiceQuestion(id){
+ const choice=state.choice;
+ if(choice.round)choice.history[choice.round.id]={...choice.round,done:false};
+ choice.round=choice.history[id]??choiceRound(id);
+ delete choice.history[id];
+ choice.showErrors=false;
+ open('learn');
+ document.getElementById('choice-prompt')?.focus({preventScroll:true});
+}
+function choiceAnswers(term,selected,correctFirst=false){
+ const pair=el('div','','choice-answers');
+ const entries=selected===term.full?[['정답',term.full,'good']]:
+   [['내가 고른 답',selected,'bad'],['정답',term.full,'good']];
+ if(correctFirst)entries.reverse();
+ for(const [label,answer,style] of entries){
+   const item=el('div','','choice-answer '+style),text=el('span',answer);
+   text.lang='en';
+   if(style==='good')highlightAbbreviation(text,term.id,answer);
+   item.append(el('small',label),text);
+   pair.append(item);
+ }
+ return pair;
+}
+function choicePractice(){
+ const choice=state.choice, scoped=scopedTerms();
+ const errors=scoped.filter(id=>Object.hasOwn(choice.wrong,id));
+ const header=el('section','','panel');
+ const switches=el('div','','row');
+ for(const [showErrors,label] of [[false,'4지선다 풀기'],[true,`오답 보기 (${errors.length})`]]){
+   const tab=button(label,()=>{
+     choice.showErrors=showErrors;save();render();
+     document.getElementById(tab.id)?.focus({preventScroll:true});
+   },'filter');
+   tab.id=showErrors?'choice-errors':'choice-quiz';
+   tab.setAttribute('aria-pressed',String(choice.showErrors===showErrors));
+   switches.append(tab);
+ }
+ header.append(switches);
+ view.append(header);
+ if(choice.showErrors){
+   if(!errors.length)header.append(el('p','선택한 챕터에 복습할 4지선다 오답이 없어.','dim'));
+   for(const id of errors){
+     const term=byId[id],item=el('article','','report');
+     const mastered=button('익혔어요 · 목록에서 제거',()=>{
+       delete choice.wrong[id];save();render();
+       document.getElementById('choice-errors')?.focus({preventScroll:true});
+     });
+     item.append(el('strong',id),choiceAnswers(term,choice.wrong[id],true),mastered);
+     header.append(item);
+   }
+   return;
+ }
+ header.append(radioGroup('풀 문제','choice-scope',[['all','전체'],['wrong','틀린 약어만']],
+   choice.onlyWrong?'wrong':'all',id=>{choice.onlyWrong=id==='wrong';clearChoiceRound();}));
+ const ids=scopedChoiceTerms();
+ if(!ids.length){
+   header.append(el('p',scoped.length?'선택한 챕터에 복습할 4지선다 오답이 없어.':'연습할 챕터를 체크해 줘.','dim'));
+   return;
+ }
+ if(!ids.includes(choice.round?.id)){choice.round=choiceRound(ids[0]);save();}
+ const round=choice.round;
+ if(round.done){
+   previous=()=>openChoiceQuestion(round.id);
+   const actions=el('div','','row');
+   actions.append(button('↑ 마지막 문제 보기',previous),button('처음부터 다시 풀기',()=>{
+     clearChoiceRound();openChoiceQuestion(ids[0]);
+   },'btn primary'));
+   header.append(el('h2','한 바퀴 끝!','title'),actions);
+   return;
+ }
+ const position=ids.indexOf(round.id),term=byId[round.id],card=el('section','','panel lesson');
+ track('4지선다 진도',position+1,ids.length);
+ heading(card,term,'4지선다 · 풀네임 구별');
+ const prompt=el('p','약어의 풀네임을 골라 봐.');
+ prompt.id='choice-prompt';
+ prompt.tabIndex=-1;
+ card.append(prompt,el('p','1~4 선택 · ↑ 이전 문제 · ↓ 다음 문제','dim'));
+ const options=el('div','','choice-options');
+ const result=el('div','','choice-result');
+ result.setAttribute('aria-live','polite');
+ const advance=button(position+1<ids.length?'다음 문제 ↓':'학습 마치기 ↓',()=>{
+   if(round.selected===null)return;
+   if(position+1<ids.length)openChoiceQuestion(ids[position+1]);
+   else{round.done=true;save();render();}
+ },'btn primary');
+ const back=button('↑ 이전 문제',()=>openChoiceQuestion(ids[position-1]));
+ back.disabled=position===0;
+ previous=()=>back.click();
+ next=()=>advance.click();
+ const buttons=round.options.map((answer,index)=>{
+   const option=button(`${index+1}. ${answer}`,()=>{
+     if(round.selected!==null)return;
+     round.selected=answer;
+     if(answer!==term.full)choice.wrong[term.id]=answer;
+     document.getElementById('choice-errors').textContent=`오답 보기 (${scoped.filter(id=>Object.hasOwn(choice.wrong,id)).length})`;
+     save();showAnswer();
+   },'btn choice-option');
+   option.lang='en';
+   option.setAttribute('aria-keyshortcuts',String(index+1));
+   options.append(option);
+   return option;
+ });
+ function showAnswer(){
+   advance.disabled=round.selected===null;
+   if(round.selected===null)return;
+   const correct=round.selected===term.full;
+   buttons.forEach((option,index)=>{
+     const answer=round.options[index];
+     option.setAttribute('aria-disabled','true');
+     if(answer===term.full)option.classList.add('good');
+     else if(answer===round.selected)option.classList.add('bad');
+   });
+   result.append(el('strong',correct?'정답!':'틀렸어. 두 답을 비교해 봐.'),
+     choiceAnswers(term,round.selected));
+   const word=wordNotes(choiceQuestions.get(term.id).word);
+   const meaning=meanings[term.id]?.[1];
+   if(word)result.append(word);
+   if(meaning)result.append(el('p',meaning,'dim'));
+ }
+ const navigation=el('div','','spread');
+ navigation.append(back,advance);
+ card.append(options,result,navigation);
+ showAnswer();
+ view.append(card);
+}
+function comparisonView(){
+ const group=comparisonGroups.find(group=>group.id===state.comparisonGroup)??comparisonGroups[0];
+ let groups,position;
+ const picker=el('section','','panel compare-picker');
+ const heading=el('h1','헷갈리는 약어','title');
+ heading.id='comparison-heading';heading.tabIndex=-1;
+ picker.append(heading);
+ const label=el('label','비교 묶음'),select=el('select');
+ label.htmlFor='comparison-group';select.id='comparison-group';
+ select.addEventListener('change',()=>{
+   state.comparisonGroup=select.value;save();render();
+   document.getElementById(select.id)?.focus({preventScroll:true});
+ });
+ const favorite=button('',()=>{
+   const favorites=state.comparisonFavorites;
+   state.comparisonFavorites=favorites.includes(group.id)
+     ?favorites.filter(id=>id!==group.id):[group.id,...favorites];
+   save();
+   updateOrder();
+ },'btn compare-favorite');
+ favorite.setAttribute('aria-label','이 비교 묶음 즐겨찾기');
+ const selection=el('div','','row');
+ selection.append(label,select,favorite);
+ picker.append(selection);
+ const steps=el('div','','row space');
+ const panel=el('section','','panel');
+ const tabs=['비교하기','차이 맞히기','풀네임 복습'].map((title,index)=>{
+   const tab=button(title,()=>{state.comparisonStage=index;save();show(index);},'filter');
+   steps.append(tab);return tab;
+ });
+ const navigation=el('nav','','compare-nav');
+ navigation.setAttribute('aria-label','비교 묶음 이동');
+ function moveGroup(index){
+   const target=groups[index];
+   if(!target)return;
+   state.comparisonGroup=target.id;save();render();
+   document.getElementById('comparison-heading')?.focus();
+ }
+ const back=button('← 이전 묶음',()=>moveGroup(position-1));
+ const forward=button('다음 묶음 →',()=>moveGroup(position+1),'btn primary');
+ const counter=el('span','','dim');
+ navigation.append(back,counter,forward);
+ function updateOrder(){
+   const favorites=state.comparisonFavorites;
+   groups=[
+     ...favorites.map(id=>comparisonGroups.find(item=>item.id===id)),
+     ...comparisonGroups.filter(item=>!favorites.includes(item.id))
+   ];
+   position=groups.indexOf(group);
+   select.replaceChildren(...groups.map(item=>{
+     const option=el('option',(favorites.includes(item.id)?'★ ':'')+item.title);
+     option.value=item.id;
+     return option;
+   }));
+   select.value=group.id;
+   const selected=favorites.includes(group.id);
+   favorite.textContent=selected?'★ 즐겨찾기 해제':'☆ 즐겨찾기';
+   favorite.setAttribute('aria-pressed',String(selected));
+   back.disabled=position===0;
+   forward.disabled=position===groups.length-1;
+   counter.textContent=`${position+1} / ${groups.length}`;
+ }
+ updateOrder();
+ picker.append(steps);view.append(picker,panel,navigation);
+ function show(stage){
+   stopSpeech();
+   tabs.forEach((tab,index)=>tab.setAttribute('aria-pressed',String(index===stage)));
+   panel.replaceChildren(el('h2',group.title,'title'));
+   const entries=group.entries.map(([id,word,hint,context,formIndex=0])=>{
+     const term=byId[id],full=(term.forms??[term.full])[formIndex];
+     const at=full.indexOf(word);
+     return {id,word,hint,context,full,before:full.slice(0,at),after:full.slice(at+word.length),source:termSource(term)};
+   });
+   if(stage===0){
+     if(group.note)panel.append(el('p',group.note,'note'));
+     if(group.vocabulary){
+       const notes=wordNotes(group.vocabulary,'헷갈리는 단어 뜻');
+       if(notes)panel.append(notes);
+     }
+     const grid=el('div','','compare-grid');
+     for(const item of entries){
+       const card=el('article','','compare-item'),full=el('p');
+       full.lang='en';full.append(item.before,el('mark',item.word),item.after);
+       const listen=speechButton('🔊 영어 듣기',()=>item.full,'en-US',item.full+' 영어 발음 재생 또는 중지');
+       card.append(el('h3',comparisonLabel(item)),el('p',item.source,'dim'),full);
+       const notes=wordNotes(item.word);
+       if(notes)card.append(notes);
+       card.append(el('p',item.hint,'dim'),listen);
+       grid.append(card);
+     }
+     panel.append(grid);
+   }else comparisonPractice(panel,stage===2?shuffled(entries):entries,stage===2);
+ }
+ show([0,1,2].includes(state.comparisonStage)?state.comparisonStage:0);
+}
+function comparisonLabel(item){return item.context?item.id+' · '+item.context:item.id;}
+function comparisonPractice(panel,entries,fullName){
+ const prompt=fullName?'약어를 보고 영어 풀네임을 써 봐.':'각 약어에서 강조됐던 단어를 써 봐.';
+ panel.append(el('p',prompt+' Enter로 현재 칸을 채점할 수 있어.','dim'));
+ for(const [index,item] of entries.entries()){
+   const field=el('form','','compare-question');
+   const label=el('label',comparisonLabel(item)),input=el('input'),feedback=el('div');
+   input.id='compare-answer-'+index;label.htmlFor=input.id;
+   Object.assign(input,{type:'text',lang:'en',autocomplete:'off',autocapitalize:'off',spellcheck:false});
+   const controls=el('div','','row'),submit=el('button','채점','btn primary');
+   submit.type='submit';
+   submit.setAttribute('aria-label',comparisonLabel(item)+' 채점');
+   controls.append(input,submit);
+   feedback.setAttribute('aria-live','polite');
+   field.append(label);
+   if(!fullName&&(item.before||item.after)){
+     field.append(el('span',item.before+'____'+item.after,'dim'));
+   }
+   field.append(controls,feedback);panel.append(field);
+   field.addEventListener('submit',event=>{
+     event.preventDefault();stopSpeech();
+     feedback.replaceChildren();
+     if(!tokens(input.value).length){
+       feedback.append(el('p','답을 먼저 써 봐.','dim'));
+       return;
+     }
+     const expected=fullName?item.full:item.word;
+     const correct=grade(input.value,expected).correct;
+     feedback.append(el('p',correct?'✓ 정답':`정답 · ${expected}`,correct?'note good':'note bad'));
+     const notes=wordNotes(item.word);
+     if(notes)feedback.append(notes);
+     if(!correct)feedback.append(el('p',item.hint,'dim'));
+   });
+ }
+}
+function doneView(){
+ const card=el('section','','panel'),actions=el('div','','row space');
+ card.append(el('h1','한 바퀴 끝!','title'),el('p','새 회차에서도 지금까지의 누적 정오답은 이어져.','dim'));
+ actions.append(button(state.orderMode==='shuffle'?'섞어서 다시 풀기 ↻':'처음부터 다시 풀기 ↻',restartLearning,'btn primary'),
+   button('학습 설정',()=>open('learn')),button('목차',()=>open('index')));
+ card.append(actions);view.append(card);
+}
+function examView(){
+ const exam=state.exam,term=byId[exam.order[exam.index]],card=el('section','','panel lesson');
+ track('시험 진행',exam.index+1,exam.order.length);
+ heading(card,term,'풀네임 쓰기');question(card,term,2,true);
+ const moves=el('div','','row space'),link=button(exam.index===exam.order.length-1?'↓ 결과 보기':'↓ 다음 문제',advance,'btn primary');
+ link.id='exam-next';link.disabled=!exam.answers[exam.index];moves.append(link);
+ view.append(card,moves,el('p','Enter 제출 · ↓ 다음 문제','keys'));
+ next=advance;
+}
+function resultView(){
+ const exam=state.exam,card=el('section','','panel');
+ const wrong=exam.answers.flatMap((result,i)=>result&&!result.correct?[{result,term:byId[exam.order[i]]}]:[]);
+ card.append(el('h1',`${exam.answers.length-wrong.length} / ${exam.order.length} 정답`,'title'));
+ for(const {result,term} of wrong){
+   const report=el('section','','report');
+   report.append(el('h2',`${term.id} · ${termSource(term)}`,'group'),
+     el('p',`내 답 · ${result.answer}`),assistance(term,result,term.full,{help:''},()=>{}));
+   card.append(report);
+ }
+ const actions=el('div','','row space');
+ actions.append(button('섞어서 새 시험 ↻',()=>startExam(null,exam.weeks??chapterWeeks),'btn primary'));
+ if(wrong.length)actions.append(button('틀린 약어 다시 시험',()=>startExam(wrong.map(item=>item.term.id),exam.weeks??chapterWeeks)));
+ actions.append(button('홈으로',()=>open('home')));
+ card.append(actions);view.append(card);
+}
+function indexEntry(term,wrong,week){
+ const entry=button('',()=>{
+   if(!state.learnWeeks.includes(week))state.learnWeeks.push(week);
+   if(state.learnMode==='choice'){
+     if(!Object.hasOwn(state.choice.wrong,term.id))state.choice.onlyWrong=false;
+     openChoiceQuestion(term.id);
+     return;
+   }
+   const index=scopedSteps().find(index=>deck[index].term===term);
+   if(index===undefined)open('learn');else go(index);
+ },'book-row');
+ const fullNames=el('span','','book-full-names');
+ for(const full of term.forms??[term.full]){
+   const name=el('span',full);
+   name.lang='en';
+   highlightAbbreviation(name,term.id,full);
+   fullNames.append(name);
+ }
+ entry.append(el('strong',term.id),fullNames);
+ if(wrong){
+   entry.classList.add('has-error');
+   entry.append(el('span',`오답 ${wrong}회`,'book-error'));
+ }
+ return entry;
+}
+function indexView(){
+ const card=el('section','','panel');
+ const errorCount=basicOrder.filter(id=>state.records[id]?.wrong>0).length;
+ const controls=el('div','','spread');
+ const filter=button(`틀린 약어만 (${errorCount})`,()=>{
+   onlyWrong=!onlyWrong;
+   render();
+   document.getElementById('index-wrong-filter')?.focus({preventScroll:true});
+ },'filter');
+ filter.id='index-wrong-filter';
+ filter.setAttribute('aria-pressed',String(onlyWrong));
+ controls.append(el('h1','학습 목차','title'),filter);
+ card.append(controls);
+ const groups=chapterWeeks.map(week=>{
+   const entries=appendix[week].map(id=>({
+     term:byId[id],right:state.records[id]?.right??0,wrong:state.records[id]?.wrong??0
+   }));
+   const wrong=entries.reduce((total,entry)=>total+entry.wrong,0);
+   const attempts=entries.reduce((total,entry)=>total+entry.right+entry.wrong,0);
+   return {week,entries,wrong,attempts,rate:attempts?wrong/attempts:-1};
+ });
+ if(onlyWrong){
+   groups.sort((a,b)=>b.rate-a.rate||b.wrong-a.wrong);
+   card.append(el('p','오답률은 누적 채점 횟수 중 오답이 차지하는 비율이야. 여러 챕터에 나온 약어는 같은 기록을 각 챕터에 반영해.','dim'));
+ }
+ for(const {week,entries,wrong,attempts,rate} of groups){
+   const chapter=el('section','','book-chapter');
+   const header=el('div','','spread book-chapter-header');
+   header.append(el('h2',chapters[week],'book-chapter-title'));
+   if(onlyWrong){
+     const summary=attempts?`오답률 ${(rate*100).toFixed(1)}% · ${wrong}/${attempts}회`:'채점 기록 없음';
+     header.append(el('span',summary,wrong?'book-error book-chapter-rate':'dim book-chapter-rate'));
+   }
+   const visible=onlyWrong?entries.filter(entry=>entry.wrong>0).sort((a,b)=>b.wrong-a.wrong):entries;
+   chapter.append(header,...visible.map(({term,wrong})=>indexEntry(term,wrong,week)));
+   if(!visible.length)chapter.append(el('p','기록된 오답이 없어.','dim'));
+   card.append(chapter);
+ }
+ view.append(card);
+}
+function restoreOx(saved){
+ const restored=freshOx();
+ if(!saved)return restored;
+ if(['study','mock'].includes(saved.mode))restored.mode=saved.mode;
+ if(['all','O','X'].includes(saved.filter))restored.filter=saved.filter;
+ if(['card','table'].includes(saved.viewMode))restored.viewMode=saved.viewMode;
+ if(oxById.has(saved.cardId))restored.cardId=saved.cardId;
+ if(['all','review'].includes(saved.cardScope))restored.cardScope=saved.cardScope;
+ restored.cardRatings=Object.fromEntries(Object.entries(saved.cardRatings??{}).filter(
+   ([id,rating])=>oxById.has(Number(id))&&['known','unknown'].includes(rating)
+ ));
+ if(oxCounts.includes(saved.count))restored.count=saved.count;
+ const attempt=saved.attempt;
+ if(!attempt||!Array.isArray(attempt.order)||!oxCounts.includes(attempt.order.length)||
+    new Set(attempt.order).size!==attempt.order.length||!attempt.order.every(id=>oxById.has(id)))return restored;
+ const answers=Object.fromEntries(attempt.order.flatMap(id=>['O','X'].includes(attempt.answers?.[id])?[[id,attempt.answers[id]]]:[]));
+ const index=Number.isInteger(attempt.index)&&attempt.index>=0&&attempt.index<attempt.order.length?attempt.index:0;
+ const complete=attempt.complete===true&&Object.keys(answers).length===attempt.order.length;
+ restored.attempt={order:attempt.order,index,answers,complete};
+ return restored;
+}
+function oxSection(){
+ const ox=state.ox;
+ const modes=el('div','','row ox-switch');
+ for(const [id,label] of [['study','OX 학습'],['mock','OX 모의고사']]){
+   const tab=button(label,()=>{ox.mode=id;save();render();},id===ox.mode?'btn primary':'btn');
+   tab.setAttribute('aria-pressed',String(id===ox.mode));
+   modes.append(tab);
+ }
+ view.append(modes);
+ if(ox.mode==='study')oxStudy();
+ else if(!ox.attempt)oxExamSetup();
+ else if(ox.attempt.complete)oxResults(ox.attempt);
+ else oxExam(ox.attempt);
+}
+function oxStudy(){
+ const ox=state.ox;
+ const heading=el('section','','panel settings ox-settings');
+ const controls=el('div','','ox-study-controls');
+ const options=[
+   ['filter','정답 필터',[['all','전체'],['O','O만 모아보기'],['X','X만 모아보기']]],
+   ['viewMode','보기 형식',[['card','카드'],['table','표']]]
+ ];
+ if(ox.viewMode==='card')options.push(['cardScope','카드 범위',[['review','복습할 카드'],['all','전체 카드']]]);
+ heading.append(el('h1','OX 학습','title'));
+ for(const [property,title,choices] of options){
+   const group=el('fieldset','','scope'),row=el('div','','row');
+   group.append(el('legend',title));
+   for(const [value,label] of choices){
+     const control=button(label,()=>{
+       if(ox[property]!==value){
+         ox[property]=value;
+         if(property==='filter')ox.cardId=null;
+         save();render();
+       }
+       document.getElementById(`ox-${property}-${value}`)?.focus({preventScroll:true});
+     },'filter');
+     control.id=`ox-${property}-${value}`;
+     control.setAttribute('aria-pressed',String(ox[property]===value));
+     row.append(control);
+   }
+   group.append(row);controls.append(group);
+ }
+ heading.append(controls);
+ view.append(heading);
+ const filtered=oxBank.filter(question=>ox.filter==='all'||question.answer===ox.filter);
+ if(ox.viewMode==='table'){oxTable(filtered);return;}
+ const remaining=filtered.filter(question=>ox.cardRatings[question.id]!=='known');
+ const unknown=remaining.filter(question=>ox.cardRatings[question.id]==='unknown').length;
+ const cards=ox.cardScope==='review'?remaining:filtered;
+ const reset=button('카드 학습 기록 초기화',()=>{
+   ox.cardRatings={};
+   ox.cardId=null;
+   save();render();
+   flash('OX 카드의 알아요·모르겠어요 표시를 초기화했어.');
+ },'btn');
+ reset.disabled=!Object.keys(ox.cardRatings).length;
+ const resetRow=el('div','','space');
+ resetRow.append(reset);
+ heading.append(resetRow);
+ const counts=el('div','','ox-card-counts');
+ counts.append(el('strong',`모르겠어요 ${unknown}개`,'unknown'),
+   el('span',`알아요 ${filtered.length-remaining.length}개`),
+   el('span',`미분류 ${remaining.length-unknown}개`,'dim'));
+ if(!cards.length){
+   view.append(counts,el('p','이 범위의 카드를 모두 알아요로 표시했어.','panel'));
+   return;
+ }
+ const position=Math.max(0,cards.findIndex(question=>question.id===ox.cardId));
+ const question=cards[position];
+ if(ox.cardId!==question.id){ox.cardId=question.id;save();}
+ track('학습 카드',position+1,cards.length);
+ let flipped=false;
+ const card=button('',()=>{stopSpeech();flipped=!flipped;paint();},'panel ox-card');
+ function paint(){
+   card.dataset.flipped=String(flipped);
+   const rating=ox.cardRatings[question.id];
+   const status=rating==='known'?' · 알아요':rating==='unknown'?' · 모르겠어요':'';
+   card.replaceChildren(el('span',`문제 ${question.id} · ${flipped?'뒷면':'앞면'}${status}`,'dim'));
+   if(flipped){
+     card.append(el('span',question.answer,`ox-answer ${question.answer==='O'?'good':'bad'}`),
+       el('span',question.explanation,'ox-explain'),el('span','눌러서 문제 보기','dim'));
+   }else{
+     card.append(el('strong',question.text),el('span','눌러서 정답 보기','dim'));
+   }
+ }
+ function move(index){
+   if(!cards[index])return;
+   ox.cardId=cards[index].id;
+   save();render();view.querySelector('.ox-card')?.focus({preventScroll:true});
+ }
+ previous=()=>move(position-1);
+ next=()=>move(position+1);
+ rateOxCard=rating=>{
+   ox.cardRatings[question.id]=rating;
+   const following=cards[(position+1)%cards.length];
+   ox.cardId=following.id;
+   save();render();view.querySelector('.ox-card')?.focus({preventScroll:true});
+   flash(rating==='known'?'알아요로 표시했어.':'복습할 카드에 남겨 뒀어.');
+ };
+ const buttons=el('div','','spread space');
+ const back=button('← 이전 카드',previous),forward=button('다음 카드 →',next);
+ back.disabled=position===0;forward.disabled=position===cards.length-1;
+ const listen=speechButton('🔊 카드 듣기',()=>flipped?question.explanation:question.text,
+   'ko-KR','현재 카드 음성 재생 또는 중지');
+ buttons.append(back,listen,forward);
+ const ratings=el('div','','row space');
+ ratings.append(button('↑ 알아요',()=>rateOxCard('known'),'btn lime'),
+   button('↓ 모르겠어요',()=>rateOxCard('unknown')));
+ paint();
+ view.append(counts,card,ratings,buttons,el('p','Enter 뒤집기 · ← → 카드 이동 · ↑ 알아요 · ↓ 모르겠어요 · \\ 듣기','keys'));
+}
+function oxTable(questions){
+ const region=el('div','','panel ox-table-wrap');
+ region.tabIndex=0;
+ region.setAttribute('role','region');
+ region.setAttribute('aria-label','OX 문제 표');
+ const table=el('table','','ox-table');
+ table.setAttribute('aria-label','OX 문제, 정답 및 해설');
+ const head=el('thead'),header=el('tr');
+ for(const [label,style] of [['번호','ox-table-no'],['문제','ox-table-question'],['정답','ox-table-answer'],['해설','']]){
+   const cell=el('th',label,style);cell.scope='col';header.append(cell);
+ }
+ head.append(header);
+ const body=el('tbody');
+ for(const question of questions){
+   const row=el('tr'),no=el('th',question.id,'ox-table-no');
+   no.scope='row';
+   const answer=el('td','','ox-table-answer');
+   answer.append(el('span',question.answer,`pill ${question.answer==='O'?'good':'bad'}`));
+   row.append(no,el('td',question.text,'ox-explain'),answer,el('td',question.explanation,'ox-explain'));
+   body.append(row);
+ }
+ table.append(head,body);
+ region.append(table);view.append(el('p',`${questions.length}문제`,'dim'),region);
+}
+function oxExamSetup(){
+ const ox=state.ox;
+ const card=el('section','','panel ox-settings');
+ card.append(el('h1','OX 모의고사','title'),el('p','100문항 중 무작위로 출제돼.','dim'));
+ const row=el('div','','row space'),label=el('label','문제 수 '),count=el('select');
+ count.setAttribute('aria-label','OX 모의고사 문제 수');
+ for(const size of oxCounts){
+   const option=el('option',size+'문제');option.value=String(size);count.append(option);
+ }
+ count.value=String(ox.count);
+ count.addEventListener('change',()=>{ox.count=Number(count.value);save();});
+ label.append(count);
+ row.append(label,button('모의고사 시작 →',()=>{
+   const ids=oxBank.map(question=>question.id);
+   ox.attempt={order:shuffled(ids,ox.attempt?.order??ids).slice(0,ox.count),index:0,answers:{},complete:false};
+   save();render();view.querySelector('.ox-prompt')?.focus({preventScroll:true});
+ },'btn primary'));
+ card.append(row);view.append(card);
+}
+function oxExam(attempt){
+ const {order,index,answers}=attempt;
+ const question=oxById.get(order[index]),answered=Object.keys(answers).length;
+ track(`OX 모의고사 · ${answered}문제 답변`,index+1,order.length);
+ const card=el('section','','panel');
+ const prompt=el('h1',question.text,'ox-prompt');
+ prompt.tabIndex=-1;
+ const listen=speechButton('🔊 문제 듣기',()=>question.text,'ko-KR','시험 문제 음성 재생 또는 중지');
+ const audioRow=el('div','','row space');audioRow.append(listen);
+ card.append(prompt,audioRow);
+ const options=el('div','','row space ox-options');
+ options.setAttribute('role','group');
+ options.setAttribute('aria-label','OX 답 선택');
+ for(const value of ['O','X']){
+   const control=button(value,()=>{
+     answers[question.id]=value;
+     save();render();document.getElementById('ox-choice-'+value)?.focus({preventScroll:true});
+   });
+   control.id='ox-choice-'+value;
+   control.setAttribute('aria-pressed',String(answers[question.id]===value));
+   control.setAttribute('aria-keyshortcuts',value==='O'?'ArrowLeft':'ArrowRight');
+   options.append(control);
+ }
+ card.append(options);
+ function move(target){
+   if(!order[target])return;
+   attempt.index=target;
+   save();render();view.querySelector('.ox-prompt')?.focus({preventScroll:true});
+ }
+ function submit(){
+   const missing=order.findIndex(id=>!answers[id]);
+   if(missing>=0){move(missing);flash(`풀지 않은 문제가 ${order.length-answered}개 남았어.`);return;}
+   attempt.complete=true;save();render();
+ }
+ previous=()=>move(index-1);
+ next=()=>move(index+1);
+ const back=button('↑ 이전',previous),forward=button('다음 ↓',next);
+ back.disabled=index===0;forward.disabled=index===order.length-1;
+ const moves=el('div','','spread space'),nav=el('div','','row');
+ nav.append(back,forward);
+ moves.append(nav,button('시험 제출',submit,'btn primary'));
+ view.append(card,moves,el('p','← O · → X · ↑↓ 문제 이동 · \\ 듣기','keys'));
+}
+function oxResults(attempt){
+ const results=attempt.order.map((id,index)=>{
+   const question=oxById.get(id),answer=attempt.answers[id];
+   return {question,answer,index,correct:answer===question.answer};
+ });
+ const correct=results.filter(result=>result.correct).length;
+ const summary=el('section','','panel');
+ summary.append(el('h1',`OX 모의고사 · ${correct} / ${results.length} 정답`,'title'),
+   el('p',`정답률 ${Math.round(correct/results.length*100)}%`,'dim'));
+ const actions=el('div','','row space');
+ actions.append(button('새 모의고사',()=>{state.ox.attempt=null;save();render();},'btn primary'));
+ summary.append(actions);view.append(summary);
+ const review=el('section','','panel space ox-results');
+ review.append(el('h2','정답과 해설','title'));
+ for(const {question,answer,index,correct} of results){
+   const item=el('details','','report');
+   item.append(el('summary',`${index+1}. ${correct?'정답':'오답'} · 내 답 ${answer} · 정답 ${question.answer}`),
+     el('p',`원본 문제 ${question.id} · ${question.text}`,'space ox-explain'),el('p',question.explanation,'note ox-explain'));
+   review.append(item);
+ }
+ view.append(review);
+}
+function render(focus=false){
+ stopSpeech();
+ previous=null;next=null;activeForm=null;rateOxCard=null;
+ view.replaceChildren();tabs.replaceChildren();
+ for(const [label,id] of [['홈','home'],['학습','learn'],['목차','index'],['유사 약어','compare'],['OX','ox']]){
+   const tab=button(label,()=>open(id),'tab');
+   if(state.screen===id||(id==='home'&&['exam','results'].includes(state.screen))||(id==='learn'&&state.screen==='done'))tab.setAttribute('aria-current','page');
+   tabs.append(tab);
+ }
+ const screens={home,learn,done:doneView,index:indexView,compare:comparisonView,exam:examView,results:resultView,ox:oxSection};
+ screens[state.screen]();
+ if(focus)activeForm?.querySelector('input:not([readonly])')?.focus({preventScroll:true});
+}
+document.addEventListener('keydown',event=>{
+ if(event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ if(/^[1-4]$/.test(event.key)&&!event.target.closest?.('select,textarea,input:not([type=radio]):not([type=checkbox]),[contenteditable]')){
+   const option=view.querySelector(`.choice-option[aria-keyshortcuts="${event.key}"]`);
+   if(option){
+     event.preventDefault();
+     if(!event.repeat&&option.getAttribute('aria-disabled')!=='true'){
+       option.focus({preventScroll:true});
+       option.click();
+     }
+     return;
+   }
+ }
+ if(event.target.closest?.('select,input[type=radio],input[type=checkbox]'))return;
+ if(event.code==='Backslash'||event.key==='\\'||event.key==='₩'){
+   const visible=[...view.querySelectorAll('.listen')].filter(control=>!control.closest('details:not([open])'));
+   const focused=event.target.closest?.('.spoken-term')?.querySelector('.listen');
+   const listen=visible.find(control=>control===focused||control===event.target)
+     ??visible.find(control=>control===activeSpeech?.control)??visible[0];
+   if(listen){event.preventDefault();if(!event.repeat)listen.click();}
+   return;
+ }
+ const inOx=state.screen==='ox';
+ if(rateOxCard&&(event.key==='ArrowUp'||event.key==='ArrowDown')){
+   event.preventDefault();
+   if(!event.repeat)rateOxCard(event.key==='ArrowUp'?'known':'unknown');
+   return;
+ }
+ if(inOx&&state.ox.mode==='mock'&&state.ox.attempt&&!state.ox.attempt.complete&&
+    (event.key==='ArrowLeft'||event.key==='ArrowRight')){
+   const choice=document.getElementById(event.key==='ArrowLeft'?'ox-choice-O':'ox-choice-X');
+   if(choice){event.preventDefault();if(!event.repeat)choice.click();}
+   return;
+ }
+ const action=event.key==='ArrowUp'||inOx&&event.key==='ArrowLeft'?previous:
+   event.key==='ArrowDown'||inOx&&event.key==='ArrowRight'?next:null;
+ if(action){event.preventDefault();if(!event.repeat)action();return;}
+ if(event.key==='Enter'&&activeForm&&event.target.form===activeForm&&event.target.tagName==='INPUT'){
+   event.preventDefault();if(!event.repeat)activeForm.requestSubmit();
+ }
+});
+let touch=null;
+view.addEventListener('touchstart',event=>{
+ const t=event.changedTouches[0];
+ const swipeTarget=state.screen==='learn'&&event.target.closest('.lesson')&&!event.target.closest('button,input')||
+   state.screen==='ox'&&event.target.closest('.ox-card');
+ touch=swipeTarget?[t.clientX,t.clientY]:null;
+},{passive:true});
+view.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
+view.addEventListener('touchend',event=>{
+ if(!touch)return;
+ const t=event.changedTouches[0],dx=t.clientX-touch[0],dy=t.clientY-touch[1];touch=null;
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4)(dx<0?next:previous)?.();
+},{passive:true});
+save();render();
+</script></body></html>
