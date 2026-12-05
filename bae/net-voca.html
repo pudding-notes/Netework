@@ -3903,6 +3903,38 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .toast.on{opacity:1;transform:translateX(-50%)}
 .pc-keys{display:none}
 
+.so-open{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;text-align:left}
+.so-open .ic{width:40px;height:40px;border-radius:12px;background:var(--g-bg);display:grid;place-items:center;font-size:20px;flex:none}
+.so-open b{display:block;font-size:15px;font-weight:700}
+.so-open span{font-size:12.5px;color:var(--mute)}
+.so-open .ar{margin-left:auto;color:var(--mute);font-size:20px}
+#study{background:var(--bg)}
+.so-top{background:#fff;padding:calc(var(--sat) + 10px) 16px 12px;display:grid;gap:10px;box-shadow:0 1px 0 var(--line)}
+.so-head{display:flex;align-items:center;gap:8px}
+.so-head h2{margin:0;font-size:18px;font-weight:900;flex:1;letter-spacing:-.4px}
+.so-head h2 small{font-size:13px;color:var(--mute);font-weight:500;margin-left:6px}
+.so-search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:0 12px}
+.so-search input{flex:1;border:0;background:none;font:inherit;font-size:16px;padding:11px 0;outline:none;color:var(--ink);min-width:0}
+.so-search input::-webkit-search-cancel-button{display:none}
+.so-search button{color:var(--mute);font-size:16px;padding:4px}
+.so-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.so-chips::-webkit-scrollbar{display:none}
+.so-chips button{flex:none;padding:7px 11px;border-radius:99px;font-size:13px;font-weight:700;background:var(--bg);color:var(--ink2);white-space:nowrap}
+.so-chips button.on{background:var(--ink);color:#fff}
+.so-chips .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+.so-list{flex:1;overflow-y:auto;padding:12px 16px 16px;-webkit-overflow-scrolling:touch}
+.so-wk{font-size:13px;font-weight:700;color:var(--mute);margin:14px 4px 8px}
+.so-wk:first-child{margin-top:2px}
+.so-it{cursor:pointer}
+.so-it .exp{transition:filter .15s}
+.so-it.hid .badge{background:#D1D6DB;color:#D1D6DB}
+.so-it.hid .exp{filter:blur(6px);user-select:none}
+.so-it .wr{font-family:var(--mono);font-size:11px;color:var(--r);font-weight:700;margin-left:4px}
+.so-foot{padding:10px 16px calc(var(--sab) + 12px);background:var(--bg)}
+:host(.pc) .so-top{padding:24px 32px 14px}
+:host(.pc) .so-chips{margin:0 -32px;padding:0 32px}
+:host(.pc) .so-list{padding:16px 32px}
+:host(.pc) .so-foot{padding:12px 32px 18px}
 /* PC */
 :host(.pc) .scroll{padding:32px 40px}
 :host(.pc) .chs{grid-template-columns:1fr 1fr}
@@ -3932,6 +3964,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
         <div><b id="stWrong">0</b><span>오답 노트</span></div>
         <div><b id="stRate">–</b><span>누적 정답률</span></div>
       </div>
+      <button class="so-open" id="btnStudy"><span class="ic">📖</span><span><b>OX 공부하기</b><span>문제와 정답·해설을 먼저 훑어봐요</span></span><span class="ar">›</span></button>
       <div class="sec">
         <h2>범위 선택 <small id="selCnt"></small></h2>
         <div class="chs" id="chList"></div>
@@ -3975,6 +4008,19 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
       <button class="btn dark next" id="btnNext" hidden>다음 문제</button>
       <div class="pc-keys"><span><kbd>O</kbd><kbd>←</kbd>맞다</span><span><kbd>X</kbd><kbd>→</kbd>틀리다</span><span><kbd>Enter</kbd>다음</span><span><kbd>Esc</kbd>그만하기</span></div>
     </div>
+  </section>
+
+  <section id="study" class="screen">
+    <div class="so-top">
+      <div class="so-head">
+        <button class="icon-btn" id="soBack" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2>OX 공부하기<small id="soCnt"></small></h2>
+      </div>
+      <div class="so-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="soQ" type="search" placeholder="문제·해설 검색 (예: CORS, 쿠키)" autocomplete="off" spellcheck="false"><button id="soClr" hidden aria-label="지우기">✕</button></div>
+      <div class="so-chips" id="soChips"></div>
+    </div>
+    <div class="so-list" id="soList"></div>
+    <div class="so-foot"><button class="btn pri" id="soQuiz">이 목록으로 풀기</button></div>
   </section>
 
   <section id="result" class="screen">
@@ -4181,6 +4227,55 @@ function results() {
   $("btnRetry").onclick = () => { Q_wrongMode = true; start(wr.map(r => r.it)); };
   $("resScroll").scrollTop = 0;
 }
+/* ── OX 공부하기: browse statements with answer + explanation ── */
+const SO = { ch: "sel", ans: -1, wrong: false, hide: false, q: "", open: new Set() };
+function soItems(){
+  const q = SO.q.trim().toLowerCase();
+  const chs = SO.ch === "sel" ? S.ch : SO.ch === "all" ? [5, 6, 7, 9] : [SO.ch];
+  return OX.filter(x => chs.includes(x.c) && (SO.ans < 0 || x.a === SO.ans) && (!SO.wrong || S.wrong.includes(x.n)) &&
+    (!q || (x.q + " " + x.e).toLowerCase().includes(q)));
+}
+function renderStudy(){
+  const chips = [["sel", "선택한 범위"], ["all", "전체"]].concat(Object.keys(CH).map(c => [+c, CH[c].t]));
+  $("soChips").innerHTML = chips.map(([v, l]) => `<button data-ch="${v}" class="${SO.ch === v ? "on" : ""}">${l}</button>`).join("") +
+    `<span class="sep"></span>` + [[-1, "O·X 전체"], [1, "O만"], [0, "X만"]].map(([v, l]) => `<button data-ans="${v}" class="${SO.ans === v ? "on" : ""}">${l}</button>`).join("") +
+    `<span class="sep"></span><button data-wr="1" class="${SO.wrong ? "on" : ""}">틀린 문제만</button>` +
+    `<button data-hide="1" class="${SO.hide ? "on" : ""}">${SO.hide ? "정답 가림 ✓" : "정답 가리기"}</button>`;
+  R.querySelectorAll("#soChips button").forEach(b => b.onclick = () => {
+    if (b.dataset.ch) SO.ch = isNaN(+b.dataset.ch) ? b.dataset.ch : +b.dataset.ch;
+    else if (b.dataset.ans !== undefined) SO.ans = +b.dataset.ans;
+    else if (b.dataset.wr) SO.wrong = !SO.wrong;
+    else { SO.hide = !SO.hide; SO.open.clear(); }
+    renderStudy();
+  });
+  $("soClr").hidden = !SO.q;
+  const L = soItems();
+  $("soCnt").textContent = L.length + "문제";
+  let html = "", lastC = null;
+  L.forEach(x => {
+    if (x.c !== lastC) { lastC = x.c; html += `<div class="so-wk">${CH[x.c].t} · ${CH[x.c].s}</div>`; }
+    const hid = SO.hide && !SO.open.has(x.n), h = S.hist[x.n];
+    html += `<div class="li so-it${hid ? " hid" : ""}" data-n="${x.n}"><div class="top"><span class="badge ${x.a ? "o" : "x"}">${hid ? "?" : x.a ? "O" : "X"}</span>` +
+      `<div class="q"><small>문제 ${x.n}${S.wrong.includes(x.n) ? `<span class="wr">· 오답 노트</span>` : ""}${h && h[1] ? ` · 기록 ${h[0]}/${h[1]}` : ""}</small>${fmt(x.q)}</div></div><p class="exp">${fmt(x.e)}</p></div>`;
+  });
+  $("soList").innerHTML = html || `<div class="empty">조건에 맞는 문제가 없어요</div>`;
+  $("soQuiz").disabled = !L.length;
+  $("soQuiz").textContent = L.length ? `이 목록으로 풀기 · ${L.length}문제` : "이 목록으로 풀기";
+}
+$("soList").onclick = e => {
+  const it = e.target.closest(".so-it"); if (!it || !SO.hide) return;
+  const n = +it.dataset.n;
+  SO.open.has(n) ? SO.open.delete(n) : SO.open.add(n);
+  const hid = !SO.open.has(n), x = BY[n];
+  it.classList.toggle("hid", hid);
+  it.querySelector(".badge").textContent = hid ? "?" : x.a ? "O" : "X";
+};
+$("soQ").oninput = e => { SO.q = e.target.value; renderStudy(); };
+$("soClr").onclick = () => { $("soQ").value = SO.q = ""; renderStudy(); };
+$("btnStudy").onclick = () => { show("study"); renderStudy(); $("soList").scrollTop = 0; };
+$("soBack").onclick = () => { show("home"); renderHome(); };
+$("soQuiz").onclick = () => { Q_wrongMode = true; start(soItems()); };
+
 $("btnHome").onclick = () => { show("home"); renderHome(); };
 R.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => { if (b.dataset.v !== "ox") window.NV.setMode(b.dataset.v); });
 window.OXApp = { open() { applyView(); show("home"); renderHome(); } };
