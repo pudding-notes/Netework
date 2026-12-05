@@ -1156,7 +1156,11 @@ const ABBR_RAW = [
   [9, "IPsec", "Internet Protocol Security", "IP 보안", "Site-to-Site VPN이 쓰는 인터넷 위 암호화 터널.", ["IP Security"]],
   [9, "SNAT", "Source Network Address Translation", "출발지 주소 변환", "NAT Gateway가 Private 서버의 출발지 IP·포트를 바꾸는 방식.", ["Source NAT"]],
 ];
-const ABBR = ABBR_RAW.map(([w, acr, full, ko, d, alt, n, sfx]) => ({
+// 약어 모드는 용어집 PDF(5·6·7주차) 부록의 약어만 쓴다. 여러 주차에 나오는 약어는 처음 나온 주차에 한 번만.
+const ABBR_WEEKS = [5, 6, 7];
+const ABBR_SRC = (() => { const seen = new Set(); return ABBR_RAW.filter(r => {
+  const k = r[1] + ":" + (r[7] || ""); if (!ABBR_WEEKS.includes(r[0]) || seen.has(k)) return false; seen.add(k); return true; }); })();
+const ABBR = ABBR_SRC.map(([w, acr, full, ko, d, alt, n, sfx]) => ({
   w, acr, a: full, alt: alt && alt.length ? alt : undefined, ko: "[" + ko + "]", d, n, sfx, abbr: true
 }));
 
@@ -3011,7 +3015,8 @@ let toastT;
 function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 1600); }
 
 /* ── HOME ── */
-const WEEK_KEYS = Object.keys(WEEKS).map(Number);
+const WEEK_KEYS_ALL = Object.keys(WEEKS).map(Number);
+const WEEK_KEYS_FOR = () => WEEK_KEYS_ALL.filter(w => SET().some(x => x.w === w));
 const impMin = () => S.imp || 0;
 function poolFor(weeks){ return SET().filter(x => weeks.includes(x.w) && x.imp >= impMin()); }
 function renderHome(){
@@ -3035,7 +3040,7 @@ function renderHome(){
   $("stWrong").textContent = wrongIds.length;
   $("stDone").textContent = S.mastered.filter(inSet).length;
   const wl = $("weekList"); wl.innerHTML = "";
-  WEEK_KEYS.forEach(w => {
+  WEEK_KEYS_FOR().forEach(w => {
     const n = SET().filter(x => x.w === w && x.imp >= impMin()).length;
     const b = document.createElement("button");
     b.className = "wk" + (S.weeks.includes(w) ? " on" : "");
@@ -3082,7 +3087,7 @@ $("btnWrong").onclick = () => start(shuffle(S.wrong.map(id => BY_ID.get(id)).fil
 
 /* ── abbreviation word list ── */
 const VB = { wk: "sel", imp: 0, hide: false, sort: "week", q: "", open: null };
-const WK_ALL = Object.keys(WEEKS).map(Number);
+const WK_ALL = [...new Set(ABBR.map(x => x.w))].sort((a, b) => a - b);
 function vbItems(){
   const q = VB.q.trim().toLowerCase().replace(/\s+/g, " ");
   const wks = VB.wk === "sel" ? S.weeks : VB.wk === "all" ? WK_ALL : [VB.wk];
