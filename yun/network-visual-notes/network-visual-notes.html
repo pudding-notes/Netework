@@ -515,6 +515,8 @@ table.t tr.hl td{background:var(--chg);color:var(--chg-ink)}
 @media (max-width:620px){.ps-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ps-grid{grid-template-columns:1fr}.ps-pipe{flex-wrap:wrap;overflow:visible}.ps-stg{flex:1 1 30%;min-width:0}.ps-stg b{font-size:11px;overflow-wrap:anywhere}.ps-arr{display:none}}
 
 /* final */
+.es-prose{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.es-prose p{margin:4px 0 0;line-height:1.8}
 .es-paper{display:grid;gap:6px;margin-top:6px}
 .es-paper>div{display:grid;grid-template-columns:4.2em 1fr;gap:8px;line-height:1.75;border-bottom:1px dashed var(--line);padding-bottom:6px}
 .es-paper b{color:var(--ink)}
@@ -6576,8 +6578,11 @@ const PAPER = [
   ['④ 평가', '[[고장 주입]] [[자동 채점 70]] + [[설계 문서 30]] (깃에 올린 저장소로 채점)'],
   ['⑤ 순서', '(여유 있으면) 키트 clone → sim.yaml 에 학번 → mosquitto · sim · app 컨테이너 → app 개발 → 깃 push 후 채점'],
 ];
+// 같은 내용을 줄글로 — 다섯 문장
+const PROSE = "기말 프로젝트는 스마트 캠퍼스 IoT 센서 데이터를 수집·저장하고, 이상 시 경보를 내며 환기장치를 제어하는 서비스를 docker compose로 직접 구현하는 과제로, 장애가 나면 원인 계층을 진단하는 능력을 기르는 것이 목적이다. 센서 시뮬레이터가 MQTT로 Mosquitto 브로커에 발행하면 FastAPI 앱이 구독해 DB에 저장하고, 브라우저 대시보드는 HTTP와 SSE로 앱에만 접속한다. 앱은 메시지를 검증하고 중복을 제거해 모든 데이터를 저장하고, LWT와 수신 시각으로 기기 상태(online·stale·offline)를 판정하며, 경보는 구간당 1건만 낸다. 환기장치 명령은 ack와 멱등성으로 15초 안에 응답하고, JWT 로그인으로 viewer와 manager 권한을 나눠 viewer의 제어는 403으로 거부한다. 평가는 고장을 주입하는 자동 채점 70점과 설계 문서 30점이다.";
 const paperLine = (t, blank) => esc(t).replace(/\[\[(.+?)\]\]/g, (m, w) => blank ? `<button class="es-blank" data-w="${w}">${'＿'.repeat(Math.min(6, Math.max(2, Math.ceil(w.length / 2))))}</button>` : `<b>${w}</b>`);
 const paperHTML = blank => `<div class="es-paper">${PAPER.map(([h, t]) => `<div><b class="es-mh">${h}</b><span>${paperLine(t, blank)}</span></div>`).join('')}</div>`;
+const proseHTML = () => `<div class="es-prose"><b class="es-mh">줄글 버전 (5문장)</b><p>${esc(PROSE)}</p></div>`;
 const MODEL_FULL = [
   ['① 목적', '이 프로젝트는 <b>스마트 캠퍼스 IoT 서비스</b>를 한 명이 설계 · 구현 · 운영 · 진단하는 개인 프로젝트다. 센서 시뮬레이터(sensor-sim)가 보내는 측정값을 <b>수집 · 저장</b>하고, 이상을 <b>경보</b>하고, 환기장치를 <b>제어</b>한다. 클라우드를 쓰지 않고 내 노트북의 <b>docker compose</b> 하나로 기기 → 브로커 → 백엔드 → DB → 웹까지 전체 스택을 만든다. 핵심은 “돌아가는가”보다 <b>각 구간을 설명</b>하고 <b>고장 났을 때 어느 계층인지</b> 좁혀 고칠 수 있는가이며, 센서 값이 바뀐 사실이 <b>정확하게 · 한 번만 · 제때</b> 사용자에게 도착하게 만드는 것이 목표다.'],
   ['② 구성', '<b>sensor-sim</b>(센서 6종 + 환기장치)이 <b>MQTT</b>로 <code>inu/s학번4자리/방/종류/기기</code> 토픽에 발행하고, <b>Mosquitto 브로커</b>가 이를 구독자에게 전달한다. <b>FastAPI 앱</b>이 브로커를 구독해 값을 검증해 <b>DB</b>에 저장하고, 웹 화면 · REST API · SSE를 <b>같은 포트(8000) 하나</b>로 내보낸다. 브라우저 <b>대시보드</b>는 브로커에 직접 붙지 않고 모든 요청이 앱을 거친다. 컨테이너끼리는 IP가 아니라 <b>서비스 이름</b>(mosquitto, db)으로 찾고, 브로커 1883 · DB 포트는 밖에 열지 않는다.'],
@@ -6594,7 +6599,7 @@ function essayReport(text, compact) {
   return h + '</div>' + (compact ? '' : '<p class="cm" style="font-size:13px;margin:6px 0 0">핵심어가 들어 있는지만 보는 자가 점검이다. 시험지에는 문장을 다듬기보다 ①~④ 번호와 화살표로 핵심어를 빠짐없이 적는 게 낫다.</p>');
 }
 const fullHTML = () => `<div class="es-model">${MODEL_FULL.map(([h, p]) => `<div><b class="es-mh">${h}</b><p>${p}</p></div>`).join('')}</div>`;
-const modelHTML = () => paperHTML(false) + `<details class="es-det" style="margin-top:8px"><summary>자세한 버전 (이해용, 시험지엔 위 답안만)</summary>${fullHTML()}</details>`;
+const modelHTML = () => paperHTML(false) + proseHTML() + `<details class="es-det" style="margin-top:8px"><summary>자세한 버전 (이해용, 시험지엔 위 답안만)</summary>${fullHTML()}</details>`;
 function mountEssay(host) {
   let text = LS.get('fs.draft', ''), shown = false, skel = LS.get('fs.skel', true), res = false, mode = 'write';
   const box = document.createElement('div'); host.appendChild(box);
@@ -6783,7 +6788,7 @@ addWeek({ id: 'fn', num: 'F', short: '기말', title: '기말 대비 — OX 100 
     { h3: '④ 평가 — 화면이 아니라 데이터로' }, PJ_SCORE,
     { h3: '⑤ 진행 순서 (보강 설명 예시)' }, PJ_STEPS,
     { h3: '모범 답안 — 시험지용' },
-    `<div class="es-short"><b>시험지에 쓸 답안</b> <span class="cm" style="font-size:13px">— 6줄 안팎, 굵은 글씨가 꼭 들어갈 핵심어. 줄글보다 ①~④ 번호 + 화살표가 빠르고 채점자도 보기 쉽다</span>${paperHTML(false)}</div>`,
+    `<div class="es-short"><b>시험지에 쓸 답안</b> <span class="cm" style="font-size:13px">— 6줄 안팎, 굵은 글씨가 꼭 들어갈 핵심어. 줄글보다 ①~④ 번호 + 화살표가 빠르고 채점자도 보기 쉽다</span>${paperHTML(false)}${proseHTML()}</div>`,
     { mount: el => { const d = document.createElement('details'); d.className = 'es-det'; d.innerHTML = `<summary>자세한 버전 (이해용 — 시험지엔 위 답안만)</summary>${fullHTML()}`; el.appendChild(d); } },
   ] },
 { id: 'fn.sim', title: '내 앱 안에서 무슨 일이 일어나나 — 고장 주입 시뮬레이터', slides: 'yuuundj/network-final · app/*.py', tag: '인터랙티브',
