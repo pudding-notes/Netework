@@ -183,28 +183,30 @@ function mountAbbrF(host) {
 const ESSAY_Q = '기말 프로젝트가 무엇을 위한 것이고, 무엇을 해야 하는지 전반적으로 설명하시오.';
 const K = (label, re) => [label, re];
 const EP = [
-  { h: '① 목적 — 왜 하는가', hint: '무엇을 만드는 프로젝트인가 · 진짜 목표는 무엇인가', kw: [
-    K('스마트 캠퍼스 IoT 서비스', /스마트\s*캠퍼스|IoT/i), K('센서 데이터 수집 · 저장', /수집|저장/), K('경보 · 제어', /경보|알림|제어/),
-    K('내 노트북 docker compose (클라우드 없이)', /docker|도커|compose|컴포즈/i), K('전 구간을 직접 구현 · 설명', /구간|전체\s*스택|end.?to.?end|기기\s*→|센서\s*→/i),
-    K('고장 난 계층을 찾아 고치기', /고장|장애|진단|계층/), K('정확하게 · 한 번만 · 제때', /한\s*번만|정확|제때|중복\s*없이/)] },
-  { h: '② 구성 — 무엇으로', hint: '박스 5개와 그 사이 프로토콜', kw: [
-    K('sensor-sim (센서 6종 + 환기장치)', /sensor.?sim|시뮬레이터|센서\s*6/i), K('MQTT 발행 · 구독', /MQTT/i), K('Mosquitto 브로커', /mosquitto|브로커|broker/i),
-    K('FastAPI 앱 (백엔드)', /FastAPI|백엔드|API\s*서버|uvicorn/i), K('DB', /DB|데이터베이스|database|SQL/i), K('브라우저 대시보드', /대시보드|dashboard|웹\s*화면|브라우저/i),
-    K('공개 포트는 앱 하나 (8000)', /포트\s*(는\s*)?(하나|1개)|8000|하나의\s*포트/), K('컨테이너끼리 서비스 이름으로', /서비스\s*이름|컨테이너/)] },
-  { h: '③ 할 일 — 무엇을 구현하나', hint: '수집 → 검증 → 저장 → 상태 · 경보 → 실시간 → 제어 → 보안', kw: [
-    K('중복 제거 (device_id, seq)', /중복|seq|dedup/i), K('깨진 · 범위 밖 메시지 검증', /검증|깨진|malformed|범위\s*밖|형식/i), K('모든 센서 데이터 빠짐없이 저장', /빠짐없이|전부\s*저장|모두\s*저장|저장률|누락/),
-    K('online / stale / offline', /stale|offline|online|상태\s*판정/i), K('LWT', /LWT|Last\s*Will/i), K('경보는 구간당 1건 · 30초 안', /구간|30\s*초/),
-    K('SSE 실시간', /SSE|Server.?Sent|EventSource|실시간/i), K('REST API 계약 그대로', /REST|계약|CONTRACT|엔드포인트|endpoint/i),
-    K('환기장치 명령 · ack · 15초', /명령|ack|환기|15\s*초/i), K('멱등성 (Idempotency-Key · cmd_id)', /멱등|Idempotency|cmd_id|상관\s*ID/i),
-    K('로그인 → JWT', /JWT|토큰|로그인/i), K('viewer / manager 역할', /viewer|manager|역할|권한/i), K('viewer 제어 시 403 거부', /403|거부/), K('MQTT 계정 + ACL', /ACL|익명|계정/i)] },
-  { h: '④ 평가 — 어떻게 확인받나', hint: '점수 구조 · 고장 주입 · 공개판과 실제', kw: [
-    K('자동 채점 70', /자동\s*채점|채점기|70/), K('설계 문서 30 (UI 캡처 포함)', /설계\s*문서|보고서|문서|30\s*점/), K('고장 주입 (simctl)', /고장\s*주입|simctl|fault|drop|silent|burst/i),
-    K('데이터로 측정 (저장률 · F1 · 지연)', /저장률|F1|지연|측정/i), K('공개판 ≠ 실제 채점 → 방 이름 하드코딩 금지', /공개|비공개|하드코딩|실전/), K('깃에 올린 clone 사본으로 자가 채점', /깃|git|clone|클론|저장소/i), K('AI 코드 검증 기록 (AI_LOG)', /AI.?LOG|AI\s*로그|AI\s*(가|코드)/i)] },
-  { h: '⑤ 순서 — 어떻게 진행하나', hint: '준비 → 키트 → 설정 → 컨테이너 → 개발 → 채점', kw: [
-    K('docker · git · python 3.10+ 확인', /python|파이썬|3\.10|버전/i), K('키트 clone (network-final-kit)', /키트|kit|clone|클론/i), K('sim.yaml에 내 학번', /sim\.yaml|학번|student_id/i),
-    K('mosquitto · sim · app 컨테이너', /mosquitto.*sim|sim.*app|컨테이너로|세\s*컨테이너/i), K('내 저장소 + app 디렉토리 개발', /app\s*(디렉토리|폴더)|로컬\s*저장소|저장소\s*생성/), K('W16 제출', /W16|16\s*주|제출/)] },
+  { h: '① 목적', hint: '무엇을 · 왜', kw: [
+    K('스마트 캠퍼스 IoT', /스마트\s*캠퍼스|IoT/i), K('수집 · 저장', /수집|저장/), K('경보', /경보/), K('제어', /제어|환기/),
+    K('docker compose', /docker|도커|compose|컴포즈/i), K('장애 원인 계층 진단', /계층|진단|장애|고장/)] },
+  { h: '② 구성', hint: '박스와 화살표', kw: [
+    K('MQTT', /MQTT/i), K('브로커', /mosquitto|브로커|broker/i), K('FastAPI', /FastAPI|백엔드|API\s*서버/i),
+    K('DB', /DB|데이터베이스|SQL/i), K('대시보드', /대시보드|dashboard|웹\s*화면|브라우저/i), K('SSE', /SSE|실시간/i)] },
+  { h: '③ 할 일', hint: 'API + DB + 대시보드', kw: [
+    K('검증', /검증|깨진|malformed/i), K('중복 제거', /중복/), K('online / stale / offline · LWT', /stale|offline|LWT/i), K('구간당 경보 1건', /구간/),
+    K('명령 ack · 멱등성', /ack|멱등|Idempotency/i), K('JWT 로그인', /JWT|토큰|로그인/i), K('viewer / manager · 403', /viewer|manager|403|권한/i)] },
+  { h: '④ 평가', hint: '점수 구조', kw: [
+    K('고장 주입', /고장\s*주입|고장|fault/i), K('자동 채점 70', /자동\s*채점|채점기|70/), K('설계 문서 30', /설계\s*문서|보고서|30/)] },
+  { h: '⑤ 순서', hint: '여유 있으면 한 줄', opt: true, kw: [
+    K('키트 clone', /키트|kit|clone|클론/i), K('sim.yaml 학번', /sim\.yaml|학번/i), K('깃 push 후 채점', /깃|git|push|푸시/i)] },
 ];
-const MODEL_SHORT = `기말 프로젝트는 센서 시뮬레이터가 MQTT로 보내는 스마트 캠퍼스 IoT 데이터를 <b>수집 · 저장 · 경보 · 제어</b>하는 서비스를, 클라우드 없이 내 노트북의 <b>docker compose</b> 하나로 <b>센서 → 브로커 → FastAPI 앱 → DB → 브라우저 대시보드</b>까지 직접 만드는 개인 프로젝트다. 목적은 코드가 돌아가는 것보다 각 구간의 프로토콜 · 포트 · 인증을 설명하고, 고장이 나면 <b>어느 계층</b>인지 좁혀 고치는 능력이다. 앱은 메시지를 <b>검증 · 중복 제거</b>해 저장하고, 기기 상태(online · stale · offline)와 <b>구간당 한 건</b>의 경보를 판정해 <b>SSE</b>로 밀어 주며, 정해진 <b>REST API 계약</b>대로 응답한다. 로그인하면 <b>JWT</b>를 받고, viewer는 보기만, manager만 환기장치를 제어할 수 있다(viewer는 <b>403</b>). 평가는 채점기가 고장을 주입하고 데이터로 재는 <b>자동 채점 70점</b>과 <b>설계 문서 30점</b>이다.`;
+// 시험지에 손으로 쓸 답안 — [[ ]] 는 꼭 들어가야 할 핵심어 (빈칸 연습에 쓴다)
+const PAPER = [
+  ['① 목적', '[[스마트 캠퍼스 IoT]] 센서 데이터를 [[수집 · 저장]]하고, 이상 시 [[경보]], 환기장치를 [[제어]]하는 서비스를 [[docker compose]]로 직접 구현 → 장애 시 원인 [[계층]]을 진단하는 능력'],
+  ['② 구성', '센서 시뮬레이터 —[[MQTT]]→ [[Mosquitto 브로커]] → [[FastAPI]] 앱 → [[DB]], 브라우저 [[대시보드]]는 HTTP · [[SSE]]로 앱에만 접속 (공개 포트 1개)'],
+  ['③ 할 일', '[[API + DB + 대시보드]] 구현 — [[검증]] · [[중복 제거]] 후 모든 데이터 저장, 기기 상태 online / [[stale]] / offline([[LWT]]), [[구간당 경보 1건]], 환기 명령은 [[ack]] · [[멱등성]]으로 15초 안 응답, [[JWT]] 로그인 + [[viewer]] / manager 권한 (viewer 제어 → [[403]])'],
+  ['④ 평가', '[[고장 주입]] [[자동 채점 70]] + [[설계 문서 30]] (깃에 올린 저장소로 채점)'],
+  ['⑤ 순서', '(여유 있으면) 키트 clone → sim.yaml 에 학번 → mosquitto · sim · app 컨테이너 → app 개발 → 깃 push 후 채점'],
+];
+const paperLine = (t, blank) => esc(t).replace(/\[\[(.+?)\]\]/g, (m, w) => blank ? `<button class="es-blank" data-w="${w}">${'＿'.repeat(Math.min(6, Math.max(2, Math.ceil(w.length / 2))))}</button>` : `<b>${w}</b>`);
+const paperHTML = blank => `<div class="es-paper">${PAPER.map(([h, t]) => `<div><b class="es-mh">${h}</b><span>${paperLine(t, blank)}</span></div>`).join('')}</div>`;
 const MODEL_FULL = [
   ['① 목적', '이 프로젝트는 <b>스마트 캠퍼스 IoT 서비스</b>를 한 명이 설계 · 구현 · 운영 · 진단하는 개인 프로젝트다. 센서 시뮬레이터(sensor-sim)가 보내는 측정값을 <b>수집 · 저장</b>하고, 이상을 <b>경보</b>하고, 환기장치를 <b>제어</b>한다. 클라우드를 쓰지 않고 내 노트북의 <b>docker compose</b> 하나로 기기 → 브로커 → 백엔드 → DB → 웹까지 전체 스택을 만든다. 핵심은 “돌아가는가”보다 <b>각 구간을 설명</b>하고 <b>고장 났을 때 어느 계층인지</b> 좁혀 고칠 수 있는가이며, 센서 값이 바뀐 사실이 <b>정확하게 · 한 번만 · 제때</b> 사용자에게 도착하게 만드는 것이 목표다.'],
   ['② 구성', '<b>sensor-sim</b>(센서 6종 + 환기장치)이 <b>MQTT</b>로 <code>inu/s학번4자리/방/종류/기기</code> 토픽에 발행하고, <b>Mosquitto 브로커</b>가 이를 구독자에게 전달한다. <b>FastAPI 앱</b>이 브로커를 구독해 값을 검증해 <b>DB</b>에 저장하고, 웹 화면 · REST API · SSE를 <b>같은 포트(8000) 하나</b>로 내보낸다. 브라우저 <b>대시보드</b>는 브로커에 직접 붙지 않고 모든 요청이 앱을 거친다. 컨테이너끼리는 IP가 아니라 <b>서비스 이름</b>(mosquitto, db)으로 찾고, 브로커 1883 · DB 포트는 밖에 열지 않는다.'],
@@ -212,25 +214,33 @@ const MODEL_FULL = [
   ['④ 평가', '점수는 <b>자동 채점 70 + 설계 문서 30</b>이다. 채점기는 브로커를 따로 구독해 원본을 기록하고, simctl로 끊김 · 멈춤 · 중복 · 깨진 메시지 · 폭주 · 급증 · ack 없음 같은 <b>고장을 주입</b>한 뒤 내 API의 값을 <b>저장률 · 감지 시간 · 경보 F1 · SSE 지연</b> 같은 숫자로 잰다. 실제 채점은 방 이름 · 정원 · 이상치 시점이 바뀌므로 <b>하드코딩하면 안 되고</b>, 자가 채점은 로컬이 아니라 <b>깃에 올린 저장소의 clone 사본</b>으로 돌려야 하며, 자가 채점이 다 맞아도 실전 점수는 다를 수 있다. 설계 문서에는 아키텍처 · 신뢰성 설계 · 설계 선택 · 리포트 해석과 <b>UI(대시보드) 실행 화면</b> 캡처가 들어가고, AI가 틀린 코드를 고친 기록(<b>AI_LOG.md</b>)도 낸다.'],
   ['⑤ 순서', 'docker · git · <b>python 3.10 이상</b>을 확인하고, <b>network-final-kit</b>를 clone한다. <code>cp sim.example.yaml sim.yaml</code> 후 student_id를 <b>내 학번</b>으로 바꾸고, <b>mosquitto · sim · app</b>을 각각 컨테이너로 띄운다. 로컬에 내 깃 저장소를 만들어 키트를 복사하고 <b>app 디렉토리</b>에서 API + DB + 대시보드를 개발한 뒤, 공개 채점기로 낮은 항목을 고쳐 W16에 제출한다.'],
 ];
-const ESSAY_N = EP.reduce((s, p) => s + p.kw.length, 0);
+const ESSAY_N = EP.filter(p => !p.opt).reduce((s, p) => s + p.kw.length, 0);
 function essayScore(text) { return EP.map(p => p.kw.map(([l, re]) => re.test(text))); }
 function essayReport(text, compact) {
-  const sc = essayScore(text), hit = sc.flat().filter(Boolean).length;
+  const sc = essayScore(text), hit = sc.filter((_, i) => !EP[i].opt).flat().filter(Boolean).length;
   let h = `<div class="es-sum"><b class="mono">${hit} / ${ESSAY_N}</b> 핵심어 · ${text.trim().length}자</div><div class="es-parts">`;
-  h += EP.map((p, i) => { const k = sc[i].filter(Boolean).length; return `<div class="es-part"><div class="es-ph"><b>${p.h}</b><span class="mono">${k}/${p.kw.length}</span></div><div class="oxprog"><i style="width:${k / p.kw.length * 100}%"></i></div><div class="es-kw">${p.kw.map(([l], j) => `<span class="${sc[i][j] ? 'ok' : 'no'}">${sc[i][j] ? '✓' : '·'} ${esc(l)}</span>`).join('')}</div></div>`; }).join('');
-  return h + '</div>' + (compact ? '' : '<p class="cm" style="font-size:13px;margin:6px 0 0">단어가 들어 있는지만 보는 자가 점검이다 — 실제 채점은 문장이 맞게 연결됐는지를 본다. 빠진 칸(·)을 모범 답안에서 찾아 문장으로 넣어 보자.</p>');
+  h += EP.map((p, i) => { const k = sc[i].filter(Boolean).length; return `<div class="es-part"><div class="es-ph"><b>${p.h}${p.opt ? ' <span class="cm">(선택)</span>' : ''}</b><span class="mono">${k}/${p.kw.length}</span></div><div class="oxprog"><i style="width:${k / p.kw.length * 100}%"></i></div><div class="es-kw">${p.kw.map(([l], j) => `<span class="${sc[i][j] ? 'ok' : 'no'}">${sc[i][j] ? '✓' : '·'} ${esc(l)}</span>`).join('')}</div></div>`; }).join('');
+  return h + '</div>' + (compact ? '' : '<p class="cm" style="font-size:13px;margin:6px 0 0">핵심어가 들어 있는지만 보는 자가 점검이다. 시험지에는 문장을 다듬기보다 ①~④ 번호와 화살표로 핵심어를 빠짐없이 적는 게 낫다.</p>');
 }
-const modelHTML = () => `<div class="es-model">${MODEL_FULL.map(([h, p]) => `<div><b class="es-mh">${h}</b><p>${p}</p></div>`).join('')}</div>`;
+const fullHTML = () => `<div class="es-model">${MODEL_FULL.map(([h, p]) => `<div><b class="es-mh">${h}</b><p>${p}</p></div>`).join('')}</div>`;
+const modelHTML = () => paperHTML(false) + `<details class="es-det" style="margin-top:8px"><summary>자세한 버전 (이해용, 시험지엔 위 답안만)</summary>${fullHTML()}</details>`;
 function mountEssay(host) {
-  let text = LS.get('fs.draft', ''), shown = false, skel = LS.get('fs.skel', true), res = false;
+  let text = LS.get('fs.draft', ''), shown = false, skel = LS.get('fs.skel', true), res = false, mode = 'write';
   const box = document.createElement('div'); host.appendChild(box);
   function draw() {
-    let h = `<div class="lab oxq"><div class="lab-head"><span class="tag">서술형 연습</span>안 보고 써 본 뒤 핵심어 점검 → 모범 답안과 비교</div>
-<div class="lab-ctl"><div class="ctl tog"><input type="checkbox" id="fs-sk" ${skel ? 'checked' : ''}><label for="fs-sk">답안 뼈대(①~⑤) 보이기</label></div><button class="btn pri" data-chk>핵심어 점검</button><button class="btn" data-model>${shown ? '모범 답안 닫기' : '모범 답안 보기'}</button><button class="btn" data-clr>지우기</button></div><div class="lab-out">
-<div class="oxq-t" style="margin-bottom:8px">${ESSAY_Q}</div>${skel ? `<div class="es-skel">${EP.map(p => `<span><b>${p.h}</b> ${p.hint}</span>`).join('')}</div>` : ''}
-<textarea class="es-ta" data-ta spellcheck="false" placeholder="여기에 답안을 써 본다 (자동 저장)">${esc(text)}</textarea><div data-res>${res ? essayReport(text) : ''}</div>${shown ? modelHTML() : ''}</div></div>`;
-    box.innerHTML = h;
-    const ta = box.querySelector('[data-ta]');
+    let h = `<div class="lab oxq"><div class="lab-head"><span class="tag">서술형 연습</span>시험지 답안은 6줄 안팎 — 핵심어를 빈칸으로 외우고, 안 보고 써 본다</div>
+<div class="lab-ctl"><div class="abseg">${[['blank', '빈칸으로 외우기'], ['write', '안 보고 쓰기']].map(([m, l]) => `<button class="btn sm ${mode === m ? 'pri' : ''}" data-mode="${m}">${l}</button>`).join('')}</div>`;
+    if (mode === 'write') h += `<div class="ctl tog"><input type="checkbox" id="fs-sk" ${skel ? 'checked' : ''}><label for="fs-sk">뼈대 ①~⑤ 보이기</label></div><button class="btn pri" data-chk>핵심어 점검</button><button class="btn" data-model>${shown ? '답안 닫기' : '시험지 답안 보기'}</button><button class="btn" data-clr>지우기</button>`;
+    else h += `<button class="btn" data-reveal>모두 보기</button><button class="btn" data-hideall>다시 가리기</button>`;
+    h += `</div><div class="lab-out"><div class="oxq-t" style="margin-bottom:8px">${ESSAY_Q}</div>`;
+    if (mode === 'blank') h += `<p class="cm" style="font-size:13.5px;margin:0 0 8px">빈칸을 머릿속으로 채운 뒤 눌러서 확인한다.</p>${paperHTML(true)}`;
+    else h += `${skel ? `<div class="es-skel">${EP.map(p => `<span><b>${p.h}</b> ${p.hint}</span>`).join('')}</div>` : ''}<textarea class="es-ta" data-ta spellcheck="false" placeholder="①~④ 번호를 붙여 줄마다 핵심어 위주로 (자동 저장)">${esc(text)}</textarea><div data-res>${res ? essayReport(text) : ''}</div>${shown ? modelHTML() : ''}`;
+    box.innerHTML = h + '</div></div>';
+    box.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; draw(); });
+    box.querySelectorAll('.es-blank').forEach(b => b.onclick = () => { b.textContent = b.dataset.w; b.classList.add('on'); });
+    const rv = box.querySelector('[data-reveal]'); if (rv) rv.onclick = () => box.querySelectorAll('.es-blank').forEach(b => { b.textContent = b.dataset.w; b.classList.add('on'); });
+    const hd = box.querySelector('[data-hideall]'); if (hd) hd.onclick = draw;
+    const ta = box.querySelector('[data-ta]'); if (!ta) return;
     ta.oninput = () => { text = ta.value; LS.set('fs.draft', text); if (res) box.querySelector('[data-res]').innerHTML = essayReport(text); };
     box.querySelector('#fs-sk').onchange = e => { skel = e.target.checked; LS.set('fs.skel', skel); draw(); };
     box.querySelector('[data-chk]').onclick = () => { res = true; box.querySelector('[data-res]').innerHTML = essayReport(text); };
@@ -302,7 +312,7 @@ ${WEEKS.map(w => `<div class="ctl tog"><input type="checkbox" id="fe-${w}" ${cfg
         h += `<div class="oxq-t">${esc(r[0])}</div><div class="oxbtn"><button data-ox="O" class="o ${p ? (r[1] === 'O' ? 'right' : p === 'O' ? 'wrong' : 'dim') : ''}" ${p ? 'disabled' : ''}>O</button><button data-ox="X" class="x ${p ? (r[1] === 'X' ? 'right' : p === 'X' ? 'wrong' : 'dim') : ''}" ${p ? 'disabled' : ''}>X</button></div>`;
         if (p) h += `<div class="model"><div class="mh">${p === r[1] ? '⭕ 정답' : '❌ 오답'} — 정답은 ${r[1]}</div>${esc(r[2])}</div>`;
       } else if (it.t === 'es') {
-        h += `<div class="oxq-t">${ESSAY_Q}</div><p class="cm" style="font-size:13.5px;margin:0 0 8px">배점이 가장 높은 문항. 목적 · 구성 · 할 일 · 평가 · 진행 순서가 모두 들어가게.</p><textarea class="es-ta" data-es ${it.checked ? 'disabled' : ''} spellcheck="false" placeholder="답안을 쓴 뒤 제출">${esc(it.text)}</textarea>`;
+        h += `<div class="oxq-t">${ESSAY_Q}</div><p class="cm" style="font-size:13.5px;margin:0 0 8px">배점이 가장 높은 문항. ①목적 ②구성 ③할 일 ④평가를 한두 줄씩, 핵심어 위주로.</p><textarea class="es-ta" data-es ${it.checked ? 'disabled' : ''} spellcheck="false" placeholder="답안을 쓴 뒤 제출">${esc(it.text)}</textarea>`;
         if (!it.checked) h += `<div style="margin-top:10px"><button class="btn pri" data-essub>제출 · 핵심어 점검</button></div>`;
         else h += essayReport(it.text, true) + `<div style="margin-top:8px"><button class="btn sm" data-esm>${it.model ? '모범 답안 닫기' : '모범 답안 보기'}</button></div>` + (it.model ? modelHTML() : '');
       } else {
@@ -382,10 +392,10 @@ addWeek({ id: 'fn', num: 'F', short: '기말', title: '기말 대비 — OX 100 
   sections: [
 { id: 'fn.guide', title: '기말 공부 지도', slides: '기말 필기 · 보강 설명',
   blocks: [
-    T(['유형', '나오는 범위', '이 탭에서'], [['OX', '예상문제 100 그대로 (5 · 6 · 7 · 9주)', 'F.2 연습 · F.3 정답표'], ['용어 (약어 → 원래 이름)', '<b>5 · 6 · 7주 용어표에 실린 약어만</b> — 9주(클라우드) 제외', 'F.4 중요도순 외우기 · 쓰기'], ['<b>서술형 1문항</b> (배점 최고)', '<b>기말 프로젝트</b>가 무엇을 위한 것이고 무엇을 해야 하는가', 'F.5 한 장 정리 · F.6 써 보기']]),
+    T(['유형', '나오는 범위', '이 탭에서'], [['OX', '예상문제 100 그대로 (5 · 6 · 7 · 9주)', 'F.2 연습 · F.3 정답표'], ['용어 (약어 → 원래 이름)', '<b>5 · 6 · 7주 용어표에 실린 약어만</b> — 9주(클라우드) 제외', 'F.4 중요도순 외우기 · 쓰기'], ['<b>서술형 1문항</b> (배점 최고)', '<b>기말 프로젝트</b>가 무엇을 위한 것이고 무엇을 해야 하는가', 'F.5 한 장 정리 · F.7 써 보기']]),
     T(['범위', 'OX 예상문제', '약어 ★★★', '약어 ★★', '약어 ★', 'OX에 나온 약어'], WEEKS.map(w => [WL[w], `${cnt(FOX, r => r[3] === w)}문항`].concat(AWEEKS.includes(w) ? [cnt(FA, a => a[2][0] === w && a[3] === 3), cnt(FA, a => a[2][0] === w && a[3] === 2), cnt(FA, a => a[2][0] === w && a[3] === 1), cnt(FA, a => a[2][0] === w && a[5].length)] : ['<span class="cm">출제 안 함</span>', '', '', ''])).concat([['<b>합계</b>', '<b>100</b>', `<b>${cnt(FA, a => a[3] === 3)}</b>`, cnt(FA, a => a[3] === 2), cnt(FA, a => a[3] === 1), `<b>${cnt(FA, a => a[5].length)}</b>`]])),
     H.key(`<b>약어 중요도 기준</b><br>★★★ 핵심 (${cnt(FA, a => a[3] === 3)}개) = 강의의 중심 프로토콜 · 보안 개념 (REST · JWT · OAuth · XSS · CSRF · IDOR · SSE · MQTT · QoS · LWT · STUN · TURN …)<br>★★ 중요 (${cnt(FA, a => a[3] === 2)}개) = 설명에 함께 나오는 약어 · OX 문장에 나온 약어<br>★ 참고 (${cnt(FA, a => a[3] === 1)}개) = 제품 · 도구 이름과 일반 약어<br><span class="ft-ox pj">프로젝트</span> 표시 = 기말 프로젝트 안내서에도 나오는 약어 (${cnt(FA, a => a[6])}개) — 서술형을 쓸 때 그대로 쓰인다.`),
-    `<ol><li><b>서술형</b>(F.5 → F.6) — 배점이 가장 크다. 한 장 정리의 뼈대 ①~⑤를 외우고, 안 보고 써 본 뒤 핵심어 점검으로 빠진 칸을 채운다.</li><li><b>OX 100</b>(F.2)을 번호순으로 한 바퀴, 틀린 것만 다시 돌려서 0개가 될 때까지. <b>정답표</b>(F.3)로 O/X만 빠르게 훑는다.</li><li><b>약어</b>(F.4) — ★★★만 켜고 “외우기” → “쓰기 시험”. “OX에 나온 약어만” · “기말 프로젝트에 나온 약어만”으로 좁힐 수도 있다.</li><li><b>모의시험</b>(F.7)으로 OX + 약어 + 서술형을 한 번에.</li></ol>`,
+    `<ol><li><b>서술형</b>(F.5 → F.7) — 배점이 가장 크다. 시험지에 쓸 6줄 답안(①목적 ②구성 ③할 일 ④평가)을 빈칸으로 외우고, 안 보고 써 본 뒤 핵심어 점검.</li><li><b>OX 100</b>(F.2)을 번호순으로 한 바퀴, 틀린 것만 다시 돌려서 0개가 될 때까지. <b>정답표</b>(F.3)로 O/X만 빠르게 훑는다.</li><li><b>약어</b>(F.4) — ★★★만 켜고 “외우기” → “쓰기 시험”. “OX에 나온 약어만” · “기말 프로젝트에 나온 약어만”으로 좁힐 수도 있다.</li><li><b>모의시험</b>(F.8)으로 OX + 약어 + 서술형을 한 번에.</li></ol>`,
     H.note('기록은 이 브라우저에 저장되고, 연습과 모의시험이 같은 기록을 쓴다 — 틀린 문제는 어디서든 다음에 먼저 나온다.'),
   ] },
 { id: 'fn.ox', title: '기말 OX 예상문제 100', slides: '네트워크__기말_OX100.xlsx', tag: '그대로 출제', blocks: [{ mount: mountOXF }] },
@@ -401,9 +411,9 @@ addWeek({ id: 'fn', num: 'F', short: '기말', title: '기말 대비 — OX 100 
     H.warn('데모 기준 (보강 설명): <b>viewer · manager 두 계정</b>(아이디 · 비밀번호)이 있어야 하고, viewer가 권한이 필요한 동작을 하면 <b>거부</b>. 브라우저에서 <b>로그인 후 데이터를 보는 화면</b>. 화면에 보여 주는지와 관계없이 <b>모든 센서 데이터는 빠짐없이 저장</b>.'),
     { h3: '④ 평가 — 화면이 아니라 데이터로' }, PJ_SCORE,
     { h3: '⑤ 진행 순서 (보강 설명 예시)' }, PJ_STEPS,
-    { h3: '모범 답안' },
-    `<div class="es-short"><b>30초 버전</b><p>${MODEL_SHORT}</p></div>`,
-    { mount: el => { const d = document.createElement('details'); d.className = 'es-det'; d.innerHTML = `<summary>전체 버전 (①~⑤) 펼치기</summary>${modelHTML()}`; el.appendChild(d); } },
+    { h3: '모범 답안 — 시험지용' },
+    `<div class="es-short"><b>시험지에 쓸 답안</b> <span class="cm" style="font-size:13px">— 6줄 안팎, 굵은 글씨가 꼭 들어갈 핵심어. 줄글보다 ①~④ 번호 + 화살표가 빠르고 채점자도 보기 쉽다</span>${paperHTML(false)}</div>`,
+    { mount: el => { const d = document.createElement('details'); d.className = 'es-det'; d.innerHTML = `<summary>자세한 버전 (이해용 — 시험지엔 위 답안만)</summary>${fullHTML()}`; el.appendChild(d); } },
   ] },
 { id: 'fn.sim', title: '내 앱 안에서 무슨 일이 일어나나 — 고장 주입 시뮬레이터', slides: 'yuuundj/network-final · app/*.py', tag: '인터랙티브',
   blocks: [
