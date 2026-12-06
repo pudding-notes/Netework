@@ -405,6 +405,21 @@ addWeek({ id: 'fn', num: 'F', short: '기말', title: '기말 대비 — OX 100 
     `<div class="es-short"><b>30초 버전</b><p>${MODEL_SHORT}</p></div>`,
     { mount: el => { const d = document.createElement('details'); d.className = 'es-det'; d.innerHTML = `<summary>전체 버전 (①~⑤) 펼치기</summary>${modelHTML()}`; el.appendChild(d); } },
   ] },
+{ id: 'fn.sim', title: '내 앱 안에서 무슨 일이 일어나나 — 고장 주입 시뮬레이터', slides: 'yuuundj/network-final · app/*.py', tag: '인터랙티브',
+  blocks: [
+    H.key('내 저장소(<code>yuuundj/network-final</code>)의 <b>실제 처리 순서와 숫자</b>를 그대로 옮긴 시뮬레이터다. 기기 카드를 눌러 고르고 고장을 넣거나, 시나리오를 골라 보자. 메시지 하나가 <b>on_message → parse_topic → validate_reading → insert_reading → registry → alerts → SSE</b>를 지나며 어디서 걸러지고 무엇이 바뀌는지, 아래 표와 함수 호출 기록이 실시간으로 보여 준다.'),
+    { mount: el => window.mountProjSim ? window.mountProjSim(el) : (el.textContent = '시뮬레이터를 불러오지 못했다.') },
+    H.note('시간은 가상 시계다 (×3 기본, stale 30초 · 문 120초를 보려면 ×10 · ×30). imu 는 실제로 초당 5건이지만 보기 쉽게 1초에 1건으로 줄였다. 방 이름은 예시이고, 실제 앱은 받은 토픽 · payload 에서 읽는다.'),
+    { h3: '내 앱 점검 결과 (2026-12-06, 채점기 1.3.1)' },
+    T(['점검', '결과'], [
+      ['공개 채점 (clone 사본)', '<b>70 / 70</b> — 기동 · 계약 15 · 데이터 품질 15 · 상태 10 · 경보 15 · 제어 10 · 보안 5'],
+      ['hidden 채점 (새 salt · seed 58)', '<b>70 / 70</b> — 저장률 100% (3,594건) · 경보 7구간 모두 탐지 · 오경보 · 중복 0 · stale 23초 · offline 2초'],
+      ['대시보드', '로그인 → 학번 · prefix 표시 · 방별 카드 · 그래프 · 경보 · 제어 이력, viewer 는 ON/OFF 없음'],
+      ['남은 위험 (작음)', '<code>GET /devices</code> 가 일반 <code>def</code> 라 스레드에서 돌며 상태를 다시 계산 → SSE 큐에 스레드 밖에서 넣고, 기기가 막 추가될 때 dict 순회가 겹칠 수 있다. <code>async def</code> 로 바꾸면 사라진다'],
+      ['면담에서 설명할 것', 'stale 기준에 깨진 메시지(activity)도 넣은 이유 — 계약은 “데이터 없음” 이라 해석 여지가 있다 · 재시작 감지(seq 는 뒤로, ts 는 앞으로) 는 계약 밖의 추가 기능'],
+      ['자동 채점 밖', '설계 문서 30점(본문 4쪽 + 캡처 8장)은 저장소에 없다 → PDF 로 따로 낸다'],
+    ]),
+  ] },
 { id: 'fn.essay', title: '서술형 써 보기', slides: '안 보고 쓰고 → 핵심어 점검', tag: '서술형', blocks: [{ mount: mountEssay }] },
 { id: 'fn.exam', title: '기말 모의시험', slides: 'OX + 약어 + 서술형', tag: '실전', blocks: [{ mount: mountExamF }] },
 ] });
