@@ -3429,10 +3429,12 @@ function typeKey(ch){
   const c = ch.toLowerCase(), i = cur.buf.length, tg = norm(cur.it.a);
   cur.buf.push(c);
   // live grading by word: once a whole word is typed correctly (and everything before it is correct), it turns green and stays
-  lockWords();
+  // (hide-length mode: no live grading at all — the whole answer is graded only when 확인 is pressed)
+  if (!S.hide) lockWords();
   clearErr(); drawBlanks(); readyState();
   // whole answer typed correctly → grade without pressing 확인
   const v = cur.buf.join("");
+  if (S.hide) return;
   const auto = v === tg || (cur.it.alt || []).some(x => { const n = norm(x); return n === v && !tg.startsWith(n); });
   if (auto) { cur.auto = true; setTimeout(() => { if (cur && !cur.done && cur.buf.join("") === v) correct(); }, 180); }
 }
@@ -3569,6 +3571,12 @@ function main(){
   setTimeout(() => {
     if (!cur || cur.done) return;
     if (hadWrong) cur.buf = cur.buf.slice(0, keep);
+    if (S.hide) {
+      // after grading, the correct leading words turn green; everything after them is cleared
+      for (let i = cur.lock; i < keep; i++) cur.marks[i] = cur.marks[i] || "k";
+      cur.lock = Math.max(cur.lock, keep);
+      cur.gaps.forEach(i => { if (i > cur.buf.length) cur.gaps.delete(i); });
+    }
     $("qcard").classList.remove("bad");
     drawBlanks(); readyState();
   }, hadWrong ? 520 : 0);
