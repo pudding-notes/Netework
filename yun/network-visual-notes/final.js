@@ -184,46 +184,61 @@ const ESSAY_Q = '기말 프로젝트가 무엇을 위한 것이고, 무엇을 �
 const K = (label, re) => [label, re];
 const EP = [
   { h: '① 목적', hint: '무엇을 · 왜', kw: [
-    K('스마트 캠퍼스 IoT', /스마트\s*캠퍼스|IoT/i), K('수집 · 저장', /수집|저장/), K('경보', /경보/), K('제어', /제어|환기/),
+    K('스마트 캠퍼스 IoT', /스마트\s*캠퍼스|IoT/i), K('수집 · 저장', /수집|저장/), K('경보 · 제어', /경보|제어/),
     K('docker compose', /docker|도커|compose|컴포즈/i), K('장애 원인 계층 진단', /계층|진단|장애|고장/)] },
-  { h: '② 구성', hint: '박스와 화살표', kw: [
-    K('MQTT', /MQTT/i), K('브로커', /mosquitto|브로커|broker/i), K('FastAPI', /FastAPI|백엔드|API\s*서버/i),
-    K('DB', /DB|데이터베이스|SQL/i), K('대시보드', /대시보드|dashboard|웹\s*화면|브라우저/i), K('SSE', /SSE|실시간/i)] },
-  { h: '③ 할 일', hint: 'API + DB + 대시보드', kw: [
-    K('검증', /검증|깨진|malformed/i), K('중복 제거', /중복/), K('online / stale / offline · LWT', /stale|offline|LWT/i), K('구간당 경보 1건', /구간/),
-    K('명령 ack · 멱등성', /ack|멱등|Idempotency/i), K('JWT 로그인', /JWT|토큰|로그인/i), K('viewer / manager · 403', /viewer|manager|403|권한/i)] },
-  { h: '④ 평가', hint: '점수 구조', kw: [
+  { h: '② 구성 · 선택 이유', hint: '기술마다 역할과 왜', kw: [
+    K('MQTT', /MQTT/i), K('발행/구독 — 기기와 앱 분리', /발행.?구독|pub.?sub|분리|몰라도/i), K('브로커', /mosquitto|브로커|broker/i),
+    K('FastAPI', /FastAPI/i), K('비동기 — 수신·저장과 제공을 한 서버에서', /비동기|async|백그라운드|한\s*(서버|프로세스)/i), K('저장 경로 / 조회·화면 경로 분리', /경로|라우터|REST|API/i),
+    K('DB', /DB|데이터베이스|SQL/i), K('대시보드', /대시보드|dashboard|화면/i), K('SSE — 서버→브라우저 단방향', /SSE|단방향|폴링/i)] },
+  { h: '③ 할 일', hint: '저장 · 상태 · 경보 · 명령', kw: [
+    K('검증', /검증|깨진/), K('중복 제거', /중복/), K('LWT · stale', /LWT|stale/i), K('구간당 경보 1건', /구간/), K('명령 ack · 멱등성', /ack|멱등|Idempotency/i)] },
+  { h: '④ 권한 (JWT)', hint: '왜 JWT, 어떻게 나누나', kw: [
+    K('JWT', /JWT|토큰/i), K('서버 서명 → 위조 불가', /서명|위조/), K('role 을 토큰에', /role|역할|클레임|claim/i),
+    K('세션 저장 없이 요청마다 검증', /세션|stateless|무상태|매\s*요청|요청마다/), K('viewer / manager · 403', /viewer|manager|403/i)] },
+  { h: '⑤ 평가', hint: '점수 구조', kw: [
     K('고장 주입', /고장\s*주입|고장|fault/i), K('자동 채점 70', /자동\s*채점|채점기|70/), K('설계 문서 30', /설계\s*문서|보고서|30/)] },
-  { h: '⑤ 순서', hint: '여유 있으면 한 줄', opt: true, kw: [
+  { h: '⑥ 순서', hint: '여유 있으면 한 줄', opt: true, kw: [
     K('키트 clone', /키트|kit|clone|클론/i), K('sim.yaml 학번', /sim\.yaml|학번/i), K('깃 push 후 채점', /깃|git|push|푸시/i)] },
 ];
 // 시험지에 손으로 쓸 답안 — [[ ]] 는 꼭 들어가야 할 핵심어 (빈칸 연습에 쓴다)
 const PAPER = [
-  ['① 목적', '[[스마트 캠퍼스 IoT]] 센서 데이터를 [[수집 · 저장]]하고, 이상 시 [[경보]], 환기장치를 [[제어]]하는 서비스를 [[docker compose]]로 직접 구현 → 장애 시 원인 [[계층]]을 진단하는 능력'],
-  ['② 구성', '센서 시뮬레이터 —[[MQTT]]→ [[Mosquitto 브로커]] → [[FastAPI]] 앱 → [[DB]], 브라우저 [[대시보드]]는 HTTP · [[SSE]]로 앱에만 접속 (공개 포트 1개)'],
-  ['③ 할 일', '[[API + DB + 대시보드]] 구현 — [[검증]] · [[중복 제거]] 후 모든 데이터 저장, 기기 상태 online / [[stale]] / offline([[LWT]]), [[구간당 경보 1건]], 환기 명령은 [[ack]] · [[멱등성]]으로 15초 안 응답, [[JWT]] 로그인 + [[viewer]] / manager 권한 (viewer 제어 → [[403]])'],
-  ['④ 평가', '[[고장 주입]] [[자동 채점 70]] + [[설계 문서 30]] (깃에 올린 저장소로 채점)'],
-  ['⑤ 순서', '(여유 있으면) 키트 clone → sim.yaml 에 학번 → mosquitto · sim · app 컨테이너 → app 개발 → 깃 push 후 채점'],
+  ['① 목적', '[[스마트 캠퍼스 IoT]] 데이터를 [[수집 · 저장]] · [[경보]] · [[제어]]하는 서비스를 [[docker compose]]로 직접 구현 → 장애 시 원인 [[계층]]을 진단하는 능력'],
+  ['② 구성 · 이유', '센서 —[[MQTT]]→ [[브로커]]: [[발행/구독]]이라 기기와 앱이 서로 몰라도 되는 가벼운 IoT 통신<br>[[FastAPI]] 앱: [[비동기]]라 MQTT 수신 → 검증 → [[DB]] 저장(쓰기 경로)과 REST API · 화면 제공(읽기 경로)을 한 서버에서 나눠 처리<br>[[대시보드]]는 [[SSE]]: 서버 → 브라우저 [[단방향]]이면 충분해 폴링보다 가볍게 실시간'],
+  ['③ 할 일', '[[검증]] · [[중복 제거]] 후 모든 데이터 저장, [[LWT]](끊김) · [[stale]](무소식)으로 상태, [[구간당 경보 1건]], 명령은 응답 없는 발행/구독이라 [[ack]] · [[멱등성]]으로 확인'],
+  ['④ 권한', '[[JWT]]: 서버가 [[서명]]해 [[role]]을 담은 토큰 → 위조 불가, [[세션]] 저장 없이 요청마다 검증 → role 이 [[viewer]]면 제어 요청 [[403]]'],
+  ['⑤ 평가', '[[고장 주입]] [[자동 채점 70]] + [[설계 문서 30]]'],
+  ['⑥ 순서', '(여유 있으면) 키트 clone → sim.yaml 에 학번 → mosquitto · sim · app 컨테이너 → app 개발 → 깃 push 후 채점'],
 ];
-// 같은 내용을 줄글로 — 다섯 문장
-const PROSE = "기말 프로젝트는 스마트 캠퍼스 IoT 센서 데이터를 수집·저장하고, 이상 시 경보를 내며 환기장치를 제어하는 서비스를 docker compose로 직접 구현하는 과제로, 장애가 나면 원인 계층을 진단하는 능력을 기르는 것이 목적이다. 센서 시뮬레이터가 MQTT로 Mosquitto 브로커에 발행하면 FastAPI 앱이 구독해 DB에 저장하고, 브라우저 대시보드는 HTTP와 SSE로 앱에만 접속한다. 앱은 메시지를 검증하고 중복을 제거해 모든 데이터를 저장하고, LWT와 수신 시각으로 기기 상태(online·stale·offline)를 판정하며, 경보는 구간당 1건만 낸다. 환기장치 명령은 ack와 멱등성으로 15초 안에 응답하고, JWT 로그인으로 viewer와 manager 권한을 나눠 viewer의 제어는 403으로 거부한다. 평가는 고장을 주입하는 자동 채점 70점과 설계 문서 30점이다.";
-const paperLine = (t, blank) => esc(t).replace(/\[\[(.+?)\]\]/g, (m, w) => blank ? `<button class="es-blank" data-w="${w}">${'＿'.repeat(Math.min(6, Math.max(2, Math.ceil(w.length / 2))))}</button>` : `<b>${w}</b>`);
+// 같은 내용을 줄글로 — 여섯 문장
+const PROSE = '기말 프로젝트는 스마트 캠퍼스 IoT 센서 데이터를 수집·저장하고 이상 시 경보, 환기장치 제어까지 하는 서비스를 docker compose로 직접 구현해, 장애가 나면 원인 계층을 진단하는 능력을 기르는 것이 목적이다. 센서는 발행/구독 방식의 가벼운 MQTT로 브로커에 보내므로 기기와 앱이 서로를 몰라도 되고, FastAPI 앱은 비동기로 MQTT 수신·검증·DB 저장(쓰기 경로)을 백그라운드에서 처리하면서 같은 서버에서 REST API와 대시보드 화면(읽기 경로)을 제공한다. 대시보드는 서버에서 브라우저로 가는 단방향이면 충분하므로 폴링보다 가벼운 SSE로 실시간 값을 받는다. 앱은 검증과 중복 제거를 거쳐 모든 데이터를 저장하고, LWT와 stale로 기기 상태를, 구간당 1건으로 경보를 판정하며, 응답이 없는 발행/구독 위에서 명령은 ack와 멱등성으로 확인한다. 권한은 서버가 서명한 JWT에 role을 담아 위조할 수 없고 세션 저장 없이 요청마다 검증되므로, role이 viewer인 제어 요청은 403으로 거부한다. 평가는 고장을 주입하는 자동 채점 70점과 설계 문서 30점이다.';
+const paperLine = (t, blank) => esc(t).replace(/&lt;br&gt;/g, '<br>').replace(/\[\[(.+?)\]\]/g, (m, w) => blank ? `<button class="es-blank" data-w="${w}">${'＿'.repeat(Math.min(6, Math.max(2, Math.ceil(w.length / 2))))}</button>` : `<b>${w}</b>`);
 const paperHTML = blank => `<div class="es-paper">${PAPER.map(([h, t]) => `<div><b class="es-mh">${h}</b><span>${paperLine(t, blank)}</span></div>`).join('')}</div>`;
-const proseHTML = () => `<div class="es-prose"><b class="es-mh">줄글 버전 (5문장)</b><p>${esc(PROSE)}</p></div>`;
+const proseHTML = () => `<div class="es-prose"><b class="es-mh">줄글 버전 (6문장)</b><p>${esc(PROSE)}</p></div>`;
 const MODEL_FULL = [
-  ['① 목적', '이 프로젝트는 <b>스마트 캠퍼스 IoT 서비스</b>를 한 명이 설계 · 구현 · 운영 · 진단하는 개인 프로젝트다. 센서 시뮬레이터(sensor-sim)가 보내는 측정값을 <b>수집 · 저장</b>하고, 이상을 <b>경보</b>하고, 환기장치를 <b>제어</b>한다. 클라우드를 쓰지 않고 내 노트북의 <b>docker compose</b> 하나로 기기 → 브로커 → 백엔드 → DB → 웹까지 전체 스택을 만든다. 핵심은 “돌아가는가”보다 <b>각 구간을 설명</b>하고 <b>고장 났을 때 어느 계층인지</b> 좁혀 고칠 수 있는가이며, 센서 값이 바뀐 사실이 <b>정확하게 · 한 번만 · 제때</b> 사용자에게 도착하게 만드는 것이 목표다.'],
-  ['② 구성', '<b>sensor-sim</b>(센서 6종 + 환기장치)이 <b>MQTT</b>로 <code>inu/s학번4자리/방/종류/기기</code> 토픽에 발행하고, <b>Mosquitto 브로커</b>가 이를 구독자에게 전달한다. <b>FastAPI 앱</b>이 브로커를 구독해 값을 검증해 <b>DB</b>에 저장하고, 웹 화면 · REST API · SSE를 <b>같은 포트(8000) 하나</b>로 내보낸다. 브라우저 <b>대시보드</b>는 브로커에 직접 붙지 않고 모든 요청이 앱을 거친다. 컨테이너끼리는 IP가 아니라 <b>서비스 이름</b>(mosquitto, db)으로 찾고, 브로커 1883 · DB 포트는 밖에 열지 않는다.'],
-  ['③ 할 일', '앱은 같은 <b>(device_id, seq)</b>를 한 번만 저장하고, 깨진 JSON · 범위 밖 값은 저장 · 경보 · SSE에서 버린다. 화면에 보여 주는지와 관계없이 <b>모든 센서의 데이터를 빠짐없이 저장</b>한다. 기기 상태는 LWT로 받은 <b>offline</b>, 30초(환기장치 90초) 넘게 소식이 없는 <b>stale</b>, 그 밖의 <b>online</b> 3단계로 판정한다. 경보는 조건이 이어지는 <b>구간 하나에 1건</b>, 30초 안에 띄운다. 값 · 경보 · 상태는 <b>SSE</b>로 실시간으로 보내고, 경로 · 상태 코드 · 페이지네이션은 <b>API 계약</b>(CONTRACT.md)대로 구현한다. 환기장치 명령은 cmd_id로 요청과 <b>ack</b>를 짝짓고, 15초 안에 acked · state_confirmed · failed 중 하나로 답하며, <b>Idempotency-Key</b>로 같은 명령을 두 번 보내지 않는다. 보안은 로그인 → <b>JWT</b>, <b>viewer</b>(보기만) · <b>manager</b>(전체 권한) 두 계정으로 나누어 viewer의 제어는 <b>403</b>으로 거부하고, 브로커는 익명을 막고 계정 + <b>ACL</b>로 읽기 · 쓰기를 제한한다.'],
-  ['④ 평가', '점수는 <b>자동 채점 70 + 설계 문서 30</b>이다. 채점기는 브로커를 따로 구독해 원본을 기록하고, simctl로 끊김 · 멈춤 · 중복 · 깨진 메시지 · 폭주 · 급증 · ack 없음 같은 <b>고장을 주입</b>한 뒤 내 API의 값을 <b>저장률 · 감지 시간 · 경보 F1 · SSE 지연</b> 같은 숫자로 잰다. 실제 채점은 방 이름 · 정원 · 이상치 시점이 바뀌므로 <b>하드코딩하면 안 되고</b>, 자가 채점은 로컬이 아니라 <b>깃에 올린 저장소의 clone 사본</b>으로 돌려야 하며, 자가 채점이 다 맞아도 실전 점수는 다를 수 있다. 설계 문서에는 아키텍처 · 신뢰성 설계 · 설계 선택 · 리포트 해석과 <b>UI(대시보드) 실행 화면</b> 캡처가 들어가고, AI가 틀린 코드를 고친 기록(<b>AI_LOG.md</b>)도 낸다.'],
-  ['⑤ 순서', 'docker · git · <b>python 3.10 이상</b>을 확인하고, <b>network-final-kit</b>를 clone한다. <code>cp sim.example.yaml sim.yaml</code> 후 student_id를 <b>내 학번</b>으로 바꾸고, <b>mosquitto · sim · app</b>을 각각 컨테이너로 띄운다. 로컬에 내 깃 저장소를 만들어 키트를 복사하고 <b>app 디렉토리</b>에서 API + DB + 대시보드를 개발한 뒤, 공개 채점기로 낮은 항목을 고쳐 W16에 제출한다.'],
+  ['① 목적', '센서 시뮬레이터가 보내는 <b>스마트 캠퍼스 IoT</b> 데이터를 <b>수집 · 저장</b>하고, 이상을 <b>경보</b>하고, 환기장치를 <b>제어</b>하는 서비스를 한 명이 설계 · 구현 · 진단하는 개인 프로젝트다. 클라우드 없이 노트북의 <b>docker compose</b> 하나로 기기 → 브로커 → 백엔드 → DB → 웹을 모두 만든다. compose 를 쓰는 이유는 명령 하나로 같은 구성을 어디서나 재현할 수 있고, 컨테이너끼리 IP 대신 <b>서비스 이름</b>으로 찾으며, 밖에는 앱 포트 하나만 열어 공격 면을 줄일 수 있기 때문이다. 핵심은 “돌아가는가”보다 각 구간을 설명하고 <b>고장이 나면 어느 계층</b>인지 좁혀 고치는 능력이다.'],
+  ['② MQTT · 브로커 — 왜, 무슨 역할', '센서는 <b>MQTT</b>로 Mosquitto <b>브로커</b>에 발행한다. MQTT 는 헤더가 작고 연결 하나를 오래 유지하는 <b>발행/구독</b> 방식이라, 작은 기기가 자주 보내기에 HTTP 보다 가볍다. 발행자와 구독자가 서로의 주소를 몰라도 되므로 기기를 늘리거나 앱을 다시 띄워도 서로 영향이 없다(<b>느슨한 결합</b>). 토픽을 <code>prefix/방/종류/기기</code> 계층으로 두면 앱은 <code>+</code> 와일드카드 한 줄로 전체를 구독하고, 방 이름을 코드에 적지 않아도 된다. 자주 오는 측정값은 QoS 0, 명령 · 문 상태처럼 놓치면 안 되는 것은 QoS 1, 끊김은 <b>LWT</b>(브로커가 대신 보내는 유언), 마지막 상태는 retain 으로 다룬다. 브로커는 익명을 막고 계정 + <b>ACL</b>로 “누가 어떤 토픽을 읽고 쓸 수 있는지”를 제한한다.'],
+  ['② FastAPI — 저장 경로와 시각화 경로를 어떻게 나누나', '<b>FastAPI</b> 는 <b>비동기(asyncio)</b> 웹 프레임워크라, 한 프로세스 안에서 수천 건의 MQTT 메시지 처리와 여러 브라우저의 SSE 연결 유지를 동시에 해낼 수 있다. 그래서 앱 하나가 두 경로를 나눠 맡는다. <b>쓰기 경로</b>: 시작할 때(lifespan) 띄운 백그라운드 작업이 MQTT 를 구독해 메시지를 큐에 넣고 → 검증 → 중복 제거 → DB 저장 → 상태 · 경보 판정까지 한다(HTTP 요청과 무관). <b>읽기 · 시각화 경로</b>: <code>/api/v1/…</code> 라우터가 DB 를 조회해 JSON 을 돌려주고, <code>/events</code> 는 SSE 로 새 값을 밀어 주며, <code>/</code> 에는 대시보드 정적 파일을 얹는다. 브라우저는 브로커에 직접 붙지 않고 <b>앱만 거치므로</b> 인증 · 검증을 한곳에서 지킬 수 있다. 덤으로 요청 형식 검사(틀리면 422)와 <code>Depends</code> 로 인증 · 권한 검사를 경로마다 붙이기 쉽다.'],
+  ['② DB · SSE — 왜', '<b>DB</b>(SQLite)는 앱이 다시 시작돼도 기록이 남게 하고, <code>(device_id, seq)</code> <b>기본 키</b>로 같은 메시지가 두 번 저장되는 것을 DB 차원에서 막는다. 과제가 허락하는 “간단한 DB” 라 파일 하나로 충분하고, WAL 모드로 쓰는 중에도 읽을 수 있다. 대시보드는 서버 → 브라우저 <b>단방향</b> 갱신만 필요하므로(명령은 따로 POST) 양방향인 WebSocket 보다 단순하고, 몇 초마다 묻는 폴링보다 빠르고 가벼운 <b>SSE</b>를 쓴다. 일반 HTTP 라 프록시 · 인증을 그대로 쓰고, 끊기면 브라우저가 알아서 다시 붙는다.'],
+  ['③ 할 일 — 무엇을, 왜', '깨진 · 범위 밖 메시지는 <b>검증</b>에서 버리고, 같은 seq 는 <b>중복 제거</b>해 화면에 보이든 안 보이든 <b>모든 센서 데이터</b>를 저장한다(쓰레기 값이 경보 · 그래프를 오염시키지 않게). 기기 상태는 두 가지로 본다: 소켓이 갑자기 끊기면 브로커의 <b>LWT</b>로 offline, 연결은 살아 있는데 소식만 끊기면(LWT 가 안 옴) 마지막 수신 후 30초가 지나 <b>stale</b>. 경보는 조건이 이어지는 <b>구간 하나에 1건</b>만 내 같은 사건으로 알림이 쏟아지지 않게 한다. 환기장치 명령은 발행/구독에 “응답” 이 없으므로 <b>cmd_id</b>로 요청과 <b>ack</b>를 짝짓고, ack 가 없으면 기기 데이터의 state 로 확인해 15초 안에 답한다. 재시도해도 두 번 실행되지 않도록 <b>Idempotency-Key</b>(멱등성)를 쓴다.'],
+  ['④ 권한 — 왜 JWT, 어떻게 나누나', '로그인하면 서버가 <code>{sub, role, exp}</code> 를 담은 <b>JWT</b>를 비밀 키로 <b>서명</b>해 준다. 브라우저는 이후 요청마다 <code>Authorization: Bearer</code> 로 토큰을 보내고, 서버는 서명만 확인하면 되므로 <b>세션 저장소 없이(stateless)</b> 누가 어떤 <b>role</b> 인지 알 수 있다. 토큰 내용을 바꾸면 서명이 맞지 않아 <b>위조할 수 없고</b>, exp 로 수명도 제한된다. 그래서 role 하나로 권한을 나눈다: 조회 경로는 viewer 이상이면 통과, 제어 경로(<code>POST …/commands</code>)는 <code>require_manager</code> 가 role 을 확인해 <b>viewer 면 403</b>. 토큰이 없거나 틀리면 401(누군지 모름), 누군지는 알지만 권한이 없으면 403 으로 구분한다. EventSource 는 헤더를 못 붙여 SSE 는 <code>?token=</code> 으로 같은 토큰을 쓴다.'],
+  ['⑤ 평가', '<b>자동 채점 70 + 설계 문서 30</b>. 채점기는 브로커를 따로 구독해 원본을 기록하고, 끊김 · 멈춤 · 중복 · 깨진 메시지 · 폭주 · 이상치 · ack 없음 같은 <b>고장을 주입</b>한 뒤 내 API 를 저장률 · 감지 시간 · 경보 F1 · SSE 지연 같은 숫자로 잰다. 실제 채점은 방 이름 · 정원 · 시점이 바뀌므로 하드코딩하면 안 되고, 자가 채점은 <b>깃에 올린 저장소의 clone 사본</b>으로 한다. 설계 문서에는 아키텍처 · 신뢰성 설계 · <b>설계 선택(고른 것 · 대안 · 버린 이유)</b> · 리포트 해석과 UI 캡처가 들어간다.'],
+  ['⑥ 순서', 'docker · git · python 3.10 이상 확인 → network-final-kit clone → sim.yaml 에 학번 → mosquitto · sim · app 컨테이너 → 내 저장소의 app 디렉토리에서 API + DB + 대시보드 개발 → 깃 push 후 공개 채점 → W16 제출.'],
 ];
+const TECH = T(['기술', '역할', '왜 이걸 쓰나', '대안과 비교'], [
+  ['<b>MQTT</b> + Mosquitto', '센서 → 앱, 앱 → 환기장치 전달', '가벼운 발행/구독 — 기기와 앱이 서로 몰라도 됨 · 토픽 와일드카드 · QoS · LWT · retain', 'HTTP 로 기기가 직접 POST 하면 연결 비용이 크고 앱 주소에 묶인다'],
+  ['<b>FastAPI</b>', '쓰기 경로(MQTT → 검증 → DB)와 읽기 경로(REST · SSE · 화면)를 한 서버에서', '비동기라 MQTT 처리와 SSE 연결을 동시에 · 형식 검사(422) · Depends 로 인증', '동기 서버는 SSE 연결마다 스레드가 묶인다'],
+  ['<b>DB</b> (SQLite)', '측정값 · 경보 · 명령 기록', '재시작해도 남음 · 기본 키로 중복 차단 · 파일 하나라 간단', '메모리만 쓰면 재시작 때 사라지고 중복을 직접 막아야 한다'],
+  ['<b>SSE</b>', '새 값 · 경보 · 상태를 브라우저로', '서버 → 브라우저 단방향이면 충분 · 일반 HTTP · 자동 재연결', '폴링은 늦고 요청이 많다, WebSocket 은 양방향이라 과하다'],
+  ['<b>JWT</b>', '로그인 상태 · role 전달', '서버 서명으로 위조 불가 · 세션 저장 없이 요청마다 검증 · role 로 viewer / manager 구분', '세션 방식은 서버가 세션 저장소를 따로 관리해야 한다'],
+  ['<b>docker compose</b>', '브로커 · 시뮬레이터 · 앱을 한 번에', '명령 하나로 재현 · 서비스 이름으로 통신 · 공개 포트 1개', '직접 설치는 환경마다 달라 채점에서 재현이 안 될 수 있다'],
+]);
 const ESSAY_N = EP.filter(p => !p.opt).reduce((s, p) => s + p.kw.length, 0);
 function essayScore(text) { return EP.map(p => p.kw.map(([l, re]) => re.test(text))); }
 function essayReport(text, compact) {
   const sc = essayScore(text), hit = sc.filter((_, i) => !EP[i].opt).flat().filter(Boolean).length;
   let h = `<div class="es-sum"><b class="mono">${hit} / ${ESSAY_N}</b> 핵심어 · ${text.trim().length}자</div><div class="es-parts">`;
   h += EP.map((p, i) => { const k = sc[i].filter(Boolean).length; return `<div class="es-part"><div class="es-ph"><b>${p.h}${p.opt ? ' <span class="cm">(선택)</span>' : ''}</b><span class="mono">${k}/${p.kw.length}</span></div><div class="oxprog"><i style="width:${k / p.kw.length * 100}%"></i></div><div class="es-kw">${p.kw.map(([l], j) => `<span class="${sc[i][j] ? 'ok' : 'no'}">${sc[i][j] ? '✓' : '·'} ${esc(l)}</span>`).join('')}</div></div>`; }).join('');
-  return h + '</div>' + (compact ? '' : '<p class="cm" style="font-size:13px;margin:6px 0 0">핵심어가 들어 있는지만 보는 자가 점검이다. 시험지에는 문장을 다듬기보다 ①~④ 번호와 화살표로 핵심어를 빠짐없이 적는 게 낫다.</p>');
+  return h + '</div>' + (compact ? '' : '<p class="cm" style="font-size:13px;margin:6px 0 0">핵심어가 들어 있는지만 보는 자가 점검이다. 기술 이름만 쓰지 말고 “왜 쓰는지 · 무슨 역할인지” 를 짧게 붙이자.</p>');
 }
 const fullHTML = () => `<div class="es-model">${MODEL_FULL.map(([h, p]) => `<div><b class="es-mh">${h}</b><p>${p}</p></div>`).join('')}</div>`;
 const modelHTML = () => paperHTML(false) + proseHTML() + `<details class="es-det" style="margin-top:8px"><summary>자세한 버전 (이해용, 시험지엔 위 답안만)</summary>${fullHTML()}</details>`;
@@ -231,13 +246,13 @@ function mountEssay(host) {
   let text = LS.get('fs.draft', ''), shown = false, skel = LS.get('fs.skel', true), res = false, mode = 'write';
   const box = document.createElement('div'); host.appendChild(box);
   function draw() {
-    let h = `<div class="lab oxq"><div class="lab-head"><span class="tag">서술형 연습</span>시험지 답안은 6줄 안팎 — 핵심어를 빈칸으로 외우고, 안 보고 써 본다</div>
+    let h = `<div class="lab oxq"><div class="lab-head"><span class="tag">서술형 연습</span>시험지 답안은 ①~⑤ 한두 줄씩 — 기술마다 “왜 · 역할” 을 붙여서, 빈칸으로 외우고 안 보고 써 본다</div>
 <div class="lab-ctl"><div class="abseg">${[['blank', '빈칸으로 외우기'], ['write', '안 보고 쓰기']].map(([m, l]) => `<button class="btn sm ${mode === m ? 'pri' : ''}" data-mode="${m}">${l}</button>`).join('')}</div>`;
     if (mode === 'write') h += `<div class="ctl tog"><input type="checkbox" id="fs-sk" ${skel ? 'checked' : ''}><label for="fs-sk">뼈대 ①~⑤ 보이기</label></div><button class="btn pri" data-chk>핵심어 점검</button><button class="btn" data-model>${shown ? '답안 닫기' : '시험지 답안 보기'}</button><button class="btn" data-clr>지우기</button>`;
     else h += `<button class="btn" data-reveal>모두 보기</button><button class="btn" data-hideall>다시 가리기</button>`;
     h += `</div><div class="lab-out"><div class="oxq-t" style="margin-bottom:8px">${ESSAY_Q}</div>`;
     if (mode === 'blank') h += `<p class="cm" style="font-size:13.5px;margin:0 0 8px">빈칸을 머릿속으로 채운 뒤 눌러서 확인한다.</p>${paperHTML(true)}`;
-    else h += `${skel ? `<div class="es-skel">${EP.map(p => `<span><b>${p.h}</b> ${p.hint}</span>`).join('')}</div>` : ''}<textarea class="es-ta" data-ta spellcheck="false" placeholder="①~④ 번호를 붙여 줄마다 핵심어 위주로 (자동 저장)">${esc(text)}</textarea><div data-res>${res ? essayReport(text) : ''}</div>${shown ? modelHTML() : ''}`;
+    else h += `${skel ? `<div class="es-skel">${EP.map(p => `<span><b>${p.h}</b> ${p.hint}</span>`).join('')}</div>` : ''}<textarea class="es-ta" data-ta spellcheck="false" placeholder="①~⑤ 번호를 붙여 줄마다 핵심어 + 왜 (자동 저장)">${esc(text)}</textarea><div data-res>${res ? essayReport(text) : ''}</div>${shown ? modelHTML() : ''}`;
     box.innerHTML = h + '</div></div>';
     box.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; draw(); });
     box.querySelectorAll('.es-blank').forEach(b => b.onclick = () => { b.textContent = b.dataset.w; b.classList.add('on'); });
@@ -315,7 +330,7 @@ ${WEEKS.map(w => `<div class="ctl tog"><input type="checkbox" id="fe-${w}" ${cfg
         h += `<div class="oxq-t">${esc(r[0])}</div><div class="oxbtn"><button data-ox="O" class="o ${p ? (r[1] === 'O' ? 'right' : p === 'O' ? 'wrong' : 'dim') : ''}" ${p ? 'disabled' : ''}>O</button><button data-ox="X" class="x ${p ? (r[1] === 'X' ? 'right' : p === 'X' ? 'wrong' : 'dim') : ''}" ${p ? 'disabled' : ''}>X</button></div>`;
         if (p) h += `<div class="model"><div class="mh">${p === r[1] ? '⭕ 정답' : '❌ 오답'} — 정답은 ${r[1]}</div>${esc(r[2])}</div>`;
       } else if (it.t === 'es') {
-        h += `<div class="oxq-t">${ESSAY_Q}</div><p class="cm" style="font-size:13.5px;margin:0 0 8px">배점이 가장 높은 문항. ①목적 ②구성 ③할 일 ④평가를 한두 줄씩, 핵심어 위주로.</p><textarea class="es-ta" data-es ${it.checked ? 'disabled' : ''} spellcheck="false" placeholder="답안을 쓴 뒤 제출">${esc(it.text)}</textarea>`;
+        h += `<div class="oxq-t">${ESSAY_Q}</div><p class="cm" style="font-size:13.5px;margin:0 0 8px">배점이 가장 높은 문항. ①목적 ②구성 · 이유 ③할 일 ④권한 ⑤평가를 한두 줄씩.</p><textarea class="es-ta" data-es ${it.checked ? 'disabled' : ''} spellcheck="false" placeholder="답안을 쓴 뒤 제출">${esc(it.text)}</textarea>`;
         if (!it.checked) h += `<div style="margin-top:10px"><button class="btn pri" data-essub>제출 · 핵심어 점검</button></div>`;
         else h += essayReport(it.text, true) + `<div style="margin-top:8px"><button class="btn sm" data-esm>${it.model ? '모범 답안 닫기' : '모범 답안 보기'}</button></div>` + (it.model ? modelHTML() : '');
       } else {
@@ -398,7 +413,7 @@ addWeek({ id: 'fn', num: 'F', short: '기말', title: '기말 대비 — OX 100 
     T(['유형', '나오는 범위', '이 탭에서'], [['OX', '예상문제 100 그대로 (5 · 6 · 7 · 9주)', 'F.2 연습 · F.3 정답표'], ['용어 (약어 → 원래 이름)', '<b>5 · 6 · 7주 용어표에 실린 약어만</b> — 9주(클라우드) 제외', 'F.4 중요도순 외우기 · 쓰기'], ['<b>서술형 1문항</b> (배점 최고)', '<b>기말 프로젝트</b>가 무엇을 위한 것이고 무엇을 해야 하는가', 'F.5 한 장 정리 · F.7 써 보기']]),
     T(['범위', 'OX 예상문제', '약어 ★★★', '약어 ★★', '약어 ★', 'OX에 나온 약어'], WEEKS.map(w => [WL[w], `${cnt(FOX, r => r[3] === w)}문항`].concat(AWEEKS.includes(w) ? [cnt(FA, a => a[2][0] === w && a[3] === 3), cnt(FA, a => a[2][0] === w && a[3] === 2), cnt(FA, a => a[2][0] === w && a[3] === 1), cnt(FA, a => a[2][0] === w && a[5].length)] : ['<span class="cm">출제 안 함</span>', '', '', ''])).concat([['<b>합계</b>', '<b>100</b>', `<b>${cnt(FA, a => a[3] === 3)}</b>`, cnt(FA, a => a[3] === 2), cnt(FA, a => a[3] === 1), `<b>${cnt(FA, a => a[5].length)}</b>`]])),
     H.key(`<b>약어 중요도 기준</b><br>★★★ 핵심 (${cnt(FA, a => a[3] === 3)}개) = 강의의 중심 프로토콜 · 보안 개념 (REST · JWT · OAuth · XSS · CSRF · IDOR · SSE · MQTT · QoS · LWT · STUN · TURN …)<br>★★ 중요 (${cnt(FA, a => a[3] === 2)}개) = 설명에 함께 나오는 약어 · OX 문장에 나온 약어<br>★ 참고 (${cnt(FA, a => a[3] === 1)}개) = 제품 · 도구 이름과 일반 약어<br><span class="ft-ox pj">프로젝트</span> 표시 = 기말 프로젝트 안내서에도 나오는 약어 (${cnt(FA, a => a[6])}개) — 서술형을 쓸 때 그대로 쓰인다.`),
-    `<ol><li><b>서술형</b>(F.5 → F.7) — 배점이 가장 크다. 시험지에 쓸 6줄 답안(①목적 ②구성 ③할 일 ④평가)을 빈칸으로 외우고, 안 보고 써 본 뒤 핵심어 점검.</li><li><b>OX 100</b>(F.2)을 번호순으로 한 바퀴, 틀린 것만 다시 돌려서 0개가 될 때까지. <b>정답표</b>(F.3)로 O/X만 빠르게 훑는다.</li><li><b>약어</b>(F.4) — ★★★만 켜고 “외우기” → “쓰기 시험”. “OX에 나온 약어만” · “기말 프로젝트에 나온 약어만”으로 좁힐 수도 있다.</li><li><b>모의시험</b>(F.8)으로 OX + 약어 + 서술형을 한 번에.</li></ol>`,
+    `<ol><li><b>서술형</b>(F.5 → F.7) — 배점이 가장 크다. 시험지 답안(①목적 ②구성 · 기술 선택 이유 ③할 일 ④권한(JWT) ⑤평가)을 빈칸으로 외우고, 안 보고 써 본 뒤 핵심어 점검.</li><li><b>OX 100</b>(F.2)을 번호순으로 한 바퀴, 틀린 것만 다시 돌려서 0개가 될 때까지. <b>정답표</b>(F.3)로 O/X만 빠르게 훑는다.</li><li><b>약어</b>(F.4) — ★★★만 켜고 “외우기” → “쓰기 시험”. “OX에 나온 약어만” · “기말 프로젝트에 나온 약어만”으로 좁힐 수도 있다.</li><li><b>모의시험</b>(F.8)으로 OX + 약어 + 서술형을 한 번에.</li></ol>`,
     H.note('기록은 이 브라우저에 저장되고, 연습과 모의시험이 같은 기록을 쓴다 — 틀린 문제는 어디서든 다음에 먼저 나온다.'),
   ] },
 { id: 'fn.ox', title: '기말 OX 예상문제 100', slides: '네트워크__기말_OX100.xlsx', tag: '그대로 출제', blocks: [{ mount: mountOXF }] },
@@ -406,16 +421,17 @@ addWeek({ id: 'fn', num: 'F', short: '기말', title: '기말 대비 — OX 100 
 { id: 'fn.abbr', title: '약어 → 원래 이름 (중요도순)', slides: '용어표 Week5 · 6 · 7', tag: '용어', blocks: [{ mount: mountAbbrF }] },
 { id: 'fn.proj', title: '서술형 대비 — 기말 프로젝트 한 장 정리', slides: '기말 프로젝트 안내서 · 보강 설명', tag: '배점 최고',
   blocks: [
-    H.key(`<b>예상 문제</b> — “${ESSAY_Q}”<br>답안은 다섯 칸으로: <b>① 목적</b>(왜) → <b>② 구성</b>(무엇으로) → <b>③ 할 일</b>(무엇을) → <b>④ 평가</b>(어떻게 확인받나) → <b>⑤ 순서</b>(어떻게 진행하나)`),
-    H.cards([['① 목적', '스마트 캠퍼스 IoT 데이터를 <b>수집 · 저장 · 경보 · 제어</b>하는 서비스를 내 노트북 docker compose 하나로. 진짜 목표 = 구간을 설명하고 <b>고장 난 계층을 찾아 고치기</b>', ''], ['② 구성', 'sensor-sim → <b>MQTT</b> → Mosquitto → <b>FastAPI</b> → DB, 그리고 브라우저 <b>대시보드</b>. 공개 포트는 앱 하나', ''], ['③ 할 일', '<b>API + DB + 대시보드</b>: 검증 · 중복 제거 · 상태 3단계 · 구간 경보 · SSE · 명령(ack 15초) · JWT · viewer / manager', 'L7'], ['④ 평가', '<b>자동 채점 70</b>(고장 주입 · 데이터로 측정) + <b>설계 문서 30</b>(UI 캡처 포함). 자가 채점은 깃 clone 사본으로', ''], ['⑤ 순서', '환경 확인 → 키트 clone → sim.yaml 학번 → 컨테이너 3개 → app 개발 → 채점 · 제출', '']]),
+    H.key(`<b>예상 문제</b> — “${ESSAY_Q}”<br>답안은 <b>① 목적</b> → <b>② 구성 · 기술 선택 이유</b> → <b>③ 할 일</b> → <b>④ 권한(JWT)</b> → <b>⑤ 평가</b>. 기술 이름만 늘어놓지 말고 <b>“왜 이걸 쓰고, 무슨 역할인지”</b>를 한 구절씩 붙인다.`),
+    H.cards([['① 목적', 'IoT 데이터를 <b>수집 · 저장 · 경보 · 제어</b>하는 서비스를 docker compose 로 직접. 진짜 목표 = <b>고장 난 계층을 찾아 고치기</b>', ''], ['② 구성 · 이유', '<b>MQTT</b>(발행/구독 — 기기와 앱 분리) → 브로커 → <b>FastAPI</b>(비동기 — 쓰기 경로 · 읽기 경로를 한 서버에서) → DB, 대시보드는 <b>SSE</b>(단방향 실시간)', 'L7'], ['③ 할 일', '검증 · 중복 제거 · LWT / stale · 구간 경보 · 명령은 ack · 멱등성 (발행/구독엔 응답이 없어서)', ''], ['④ 권한', '<b>JWT</b>: 서버 서명이라 위조 불가 · 세션 없이 요청마다 검증 · <b>role</b> 로 viewer(조회) / manager(제어) → viewer 제어 403', 'L7'], ['⑤ 평가', '<b>자동 채점 70</b>(고장 주입 · 데이터로 측정) + <b>설계 문서 30</b>', '']]),
     { trace: PJ_TRACE },
     { h3: '구간표 — 센서에서 브라우저까지' }, PJ_ZONES,
     { h3: '③ 할 일 — 앱이 지켜야 하는 규칙' }, PJ_TODO,
     H.warn('데모 기준 (보강 설명): <b>viewer · manager 두 계정</b>(아이디 · 비밀번호)이 있어야 하고, viewer가 권한이 필요한 동작을 하면 <b>거부</b>. 브라우저에서 <b>로그인 후 데이터를 보는 화면</b>. 화면에 보여 주는지와 관계없이 <b>모든 센서 데이터는 빠짐없이 저장</b>.'),
     { h3: '④ 평가 — 화면이 아니라 데이터로' }, PJ_SCORE,
     { h3: '⑤ 진행 순서 (보강 설명 예시)' }, PJ_STEPS,
+    { h3: '기술 선택 이유 — 왜 이걸 쓰고, 무슨 역할인가' }, TECH,
     { h3: '모범 답안 — 시험지용' },
-    `<div class="es-short"><b>시험지에 쓸 답안</b> <span class="cm" style="font-size:13px">— 6줄 안팎, 굵은 글씨가 꼭 들어갈 핵심어. 줄글보다 ①~④ 번호 + 화살표가 빠르고 채점자도 보기 쉽다</span>${paperHTML(false)}${proseHTML()}</div>`,
+    `<div class="es-short"><b>시험지에 쓸 답안</b> <span class="cm" style="font-size:13px">— 굵은 글씨가 꼭 들어갈 핵심어. 기술마다 “왜 쓰는지 · 무슨 역할” 을 한 구절씩 붙인다</span>${paperHTML(false)}${proseHTML()}</div>`,
     { mount: el => { const d = document.createElement('details'); d.className = 'es-det'; d.innerHTML = `<summary>자세한 버전 (이해용 — 시험지엔 위 답안만)</summary>${fullHTML()}`; el.appendChild(d); } },
   ] },
 { id: 'fn.sim', title: '내 앱 안에서 무슨 일이 일어나나 — 고장 주입 시뮬레이터', slides: 'yuuundj/network-final · app/*.py', tag: '인터랙티브',
